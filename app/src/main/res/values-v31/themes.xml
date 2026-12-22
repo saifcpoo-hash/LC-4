@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.MyApplication" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/loc_light_bg</item>
+        <item name="android:statusBarColor">@color/loc_indigo</item>
+        <item name="android:windowSplashScreenBackground">@color/loc_light_bg</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>

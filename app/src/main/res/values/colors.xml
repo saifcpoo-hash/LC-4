@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="loc_indigo">#FF1E3A8A</color>
+    <color name="loc_indigo_deep">#FF162B66</color>
+    <color name="loc_light_bg">#FFF2F4F8</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

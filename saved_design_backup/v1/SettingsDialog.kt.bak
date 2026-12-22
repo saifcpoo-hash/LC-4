@@ -1,0 +1,313 @@
+package com.example.ui.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.R
+import com.example.ui.LoanCalculatorUiState
+import com.example.ui.theme.LcPalettes
+import com.example.ui.theme.LocalLcColors
+
+@Composable
+fun SettingsDialog(
+  uiState: LoanCalculatorUiState,
+  onSelectColor: (Int) -> Unit,
+  onSelectDarkMode: (Boolean) -> Unit,
+  onSave: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val lcColors = LocalLcColors.current
+
+  Dialog(
+    onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
+    Surface(
+      modifier =
+        Modifier.widthIn(max = 460.dp)
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 24.dp),
+      shape = RoundedCornerShape(28.dp),
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.dp, lcColors.cardBorder),
+      shadowElevation = 16.dp,
+    ) {
+      Column(
+        modifier =
+          Modifier.fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+      ) {
+        Box(
+          modifier =
+            Modifier.align(Alignment.CenterHorizontally)
+              .width(40.dp)
+              .height(4.dp)
+              .clip(RoundedCornerShape(100))
+              .background(lcColors.cardBorder),
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+          Surface(
+            shape = CircleShape,
+            color = lcColors.subtleSurface,
+            border = BorderStroke(1.dp, lcColors.cardBorder),
+          ) {
+            IconButton(
+              onClick = onDismiss,
+              modifier = Modifier.testTag("close_settings_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.close_button),
+                tint = lcColors.labelInk,
+                modifier = Modifier.size(20.dp),
+              )
+            }
+          }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+          text = stringResource(R.string.appearance_section_title),
+          style = MaterialTheme.typography.labelMedium,
+          color = lcColors.mutedInk,
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          LcPalettes.chunked(4).forEach { rowPalettes ->
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              rowPalettes.forEach { palette ->
+                val isSelected = palette.index == uiState.colorIndex
+                val label = stringResource(palette.nameRes)
+                Surface(
+                  shape = RoundedCornerShape(16.dp),
+                  color = if (isSelected) lcColors.softContainer else lcColors.subtleSurface,
+                  border =
+                    BorderStroke(
+                      width = if (isSelected) 2.dp else 1.dp,
+                      color = if (isSelected) lcColors.brand else lcColors.fieldBorder.copy(alpha = 0.7f),
+                    ),
+                  modifier =
+                    Modifier.weight(1f)
+                      .heightIn(min = 78.dp)
+                      .clip(RoundedCornerShape(16.dp))
+                      .clickable { onSelectColor(palette.index) }
+                      .testTag("theme_color_${palette.index}"),
+                ) {
+                  Column(
+                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                  ) {
+                    Box(
+                      modifier =
+                        Modifier.size(34.dp)
+                          .clip(CircleShape)
+                          .background(Brush.linearGradient(listOf(palette.deep, palette.main)))
+                          .border(2.dp, Color.White, CircleShape),
+                      contentAlignment = Alignment.Center,
+                    ) {
+                      if (isSelected) {
+                        Icon(
+                          imageVector = Icons.Rounded.Check,
+                          contentDescription = label,
+                          tint = Color.White,
+                          modifier = Modifier.size(17.dp),
+                        )
+                      }
+                    }
+                    Text(
+                      text = label,
+                      style = MaterialTheme.typography.bodySmall,
+                      fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                      color =
+                        if (isSelected) lcColors.onSoftContainer
+                        else MaterialTheme.colorScheme.onSurface,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Segmented pill switcher for Light / Dark mode
+        Surface(
+          shape = RoundedCornerShape(16.dp),
+          color = lcColors.subtleSurface,
+          border = BorderStroke(1.dp, lcColors.fieldBorder.copy(alpha = 0.7f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            ThemeModeOptionButton(
+              label = stringResource(R.string.theme_mode_light),
+              isSelected = !uiState.isDarkMode,
+              icon = if (!uiState.isDarkMode) Icons.Rounded.LightMode else Icons.Outlined.LightMode,
+              onClick = { onSelectDarkMode(false) },
+              testTag = "theme_mode_light",
+              modifier = Modifier.weight(1f),
+            )
+            ThemeModeOptionButton(
+              label = stringResource(R.string.theme_mode_dark),
+              isSelected = uiState.isDarkMode,
+              icon = if (uiState.isDarkMode) Icons.Rounded.DarkMode else Icons.Outlined.DarkMode,
+              onClick = { onSelectDarkMode(true) },
+              testTag = "theme_mode_dark",
+              modifier = Modifier.weight(1f),
+            )
+          }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Button(
+          onClick = onSave,
+          shape = RoundedCornerShape(100),
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = lcColors.brand,
+              contentColor = Color.White,
+            ),
+          modifier =
+            Modifier.fillMaxWidth()
+              .heightIn(min = 52.dp)
+              .testTag("save_settings_button"),
+        ) {
+          Text(
+            text = stringResource(R.string.save_button),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun ThemeModeOptionButton(
+  label: String,
+  isSelected: Boolean,
+  icon: ImageVector,
+  onClick: () -> Unit,
+  testTag: String,
+  modifier: Modifier = Modifier,
+) {
+  val lcColors = LocalLcColors.current
+  val containerColor by
+    animateColorAsState(
+      targetValue = if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent,
+      label = "modeSegmentBg",
+    )
+
+  Surface(
+    shape = RoundedCornerShape(13.dp),
+    color = containerColor,
+    shadowElevation = if (isSelected) 2.dp else 0.dp,
+    modifier =
+      modifier
+        .heightIn(min = 48.dp)
+        .clip(RoundedCornerShape(13.dp))
+        .clickable(onClick = onClick)
+        .testTag(testTag),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = label,
+        tint = if (isSelected) lcColors.brand else lcColors.mutedInk,
+        modifier = Modifier.size(19.dp),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+        color =
+          if (isSelected) MaterialTheme.colorScheme.onSurface
+          else lcColors.mutedInk,
+        maxLines = 1,
+      )
+    }
+  }
+}

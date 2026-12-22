@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LC" />
+  <meta name="theme-color" id="themeColorMeta" content="#DAE2EA" />
+  <title>LC</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/lc_icon.png" />
+  <link rel="icon" type="image/png" href="./assets/lc_icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #3E5C76;
+      --brand-deep: #233748;
+      --brand-accent: #7D9DB8;
+      --accent: #7D9DB8;
+      --brand-glow: rgba(62, 92, 118, 0.25);
+      --soft-container: #D5E0EA;
+      --soft: #D5E0EA;
+      --on-soft-container: #233748;
+      --bg: #DAE2EA;
+      --surface: #FFFFFF;
+      --surface-subtle: #EAEEF3;
+      --subtle: #EAEEF3;
+      --card-border: #B7C5D4;
+      --field-border: #9FB1C4;
+      --ink: #141C24;
+      --label-ink: #334150;
+      --label: #334150;
+      --muted-ink: #596778;
+      --muted: #596778;
+      --danger: #C62828;
+      --secondary-btn: #D5DCE4;
+      --alloc-ded: #B87D4B;
+      --alloc-ded-bg: rgba(184, 125, 75, 0.16);
+      --alloc-fee: #5D7A94;
+      --orb-a: rgba(62, 92, 118, 0.10);
+      --orb-b: rgba(125, 157, 184, 0.08);
+      --shadow: 0 12px 28px rgba(20, 28, 36, 0.09);
+      --font-sans: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    html.dark {
+      --bg: #0E1217;
+      --surface: #171D25;
+      --surface-subtle: #212935;
+      --subtle: #212935;
+      --card-border: #2D3847;
+      --field-border: #3F4E62;
+      --ink: #F3F6FA;
+      --label-ink: #C8D2DE;
+      --label: #C8D2DE;
+      --muted-ink: #8C9AAD;
+      --muted: #8C9AAD;
+      --danger: #EF5350;
+      --secondary-btn: #242E3B;
+      --alloc-ded: #D9A06B;
+      --alloc-ded-bg: rgba(217, 160, 107, 0.24);
+      --alloc-fee: #8AA8C4;
+      --orb-a: rgba(125, 157, 184, 0.18);
+      --orb-b: rgba(125, 157, 184, 0.10);
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, input { font-family: inherit; }
+
+    body {
+      position: relative;
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Ambient backdrop controlled by data-design */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      transition: all 0.35s ease;
+    }
+    body[data-design="0"]::before {
+      width: 95vw; height: 95vw; max-width: 680px; max-height: 680px;
+      left: 50%; top: -48vw; transform: translateX(-50%);
+      background: radial-gradient(circle, var(--orb-a) 0%, transparent 70%);
+    }
+    body[data-design="0"]::after { opacity: 0; }
+
+    body[data-design="1"]::before {
+      width: 82vw; height: 82vw; max-width: 560px; max-height: 560px;
+      left: -34vw; top: -16vw; background: var(--orb-a);
+    }
+    body[data-design="1"]::after {
+      width: 64vw; height: 64vw; max-width: 420px; max-height: 420px;
+      right: -28vw; bottom: 8vh; background: var(--orb-b);
+    }
+
+    body[data-design="2"]::before {
+      width: 92vw; height: 92vw; max-width: 620px; max-height: 620px;
+      left: 50%; top: -22vw; transform: translateX(-50%);
+      background: radial-gradient(circle, var(--orb-a) 0%, transparent 65%);
+    }
+    body[data-design="2"]::after {
+      width: 78vw; height: 78vw; max-width: 520px; max-height: 520px;
+      left: -30vw; top: 32vh;
+      background: radial-gradient(circle, var(--orb-b) 0%, transparent 65%);
+    }
+
+    body[data-design="3"]::before {
+      width: 85vw; height: 85vw; max-width: 560px; max-height: 560px;
+      right: -20vw; top: -28vw;
+      background: radial-gradient(circle, var(--orb-a) 0%, transparent 70%);
+    }
+    body[data-design="3"]::after { opacity: 0; }
+
+    /* ================= DESIGN 4: CHRONO INSTRUMENT CONSOLE ================= */
+    body[data-design="4"] {
+      --ch-bg: #ECEFF3;
+      --ch-mono-top: color-mix(in srgb, #121720 76%, var(--brand-deep) 24%);
+      --ch-mono-bot: #1B2330;
+      --ch-mono-border: rgba(255,255,255,0.16);
+      --ch-mono-ink: #F8FAFC;
+      --ch-mono-muted: rgba(255,255,255,0.62);
+      --ch-ledger: #FFFFFF;
+      --ch-ledger-border: rgba(20,28,36,0.10);
+      --ch-deck: color-mix(in srgb, #E4E8EE 82%, var(--soft) 18%);
+      --ch-deck-border: rgba(20,28,36,0.11);
+      --ch-slot: #FFFFFF;
+      --ch-slot-border: rgba(20,28,36,0.16);
+      --ch-ink: #121821;
+      --ch-muted: #5D6878;
+      --ch-copper: #C96F24;
+      --ch-amber-led: #E59546;
+      --ch-fee-led: #6B7B90;
+      background-color: var(--ch-bg);
+      background-image:
+        radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--brand) 12%, transparent) 0%, transparent 60%),
+        radial-gradient(rgba(20,28,36,0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+    }
+    html.dark body[data-design="4"] {
+      --ch-bg: #0A0D12;
+      --ch-mono-top: color-mix(in srgb, #131922 78%, var(--brand-deep) 22%);
+      --ch-mono-bot: #1C2432;
+      --ch-mono-border: rgba(255,255,255,0.14);
+      --ch-mono-ink: #F6F8FB;
+      --ch-mono-muted: rgba(255,255,255,0.56);
+      --ch-ledger: #141A23;
+      --ch-ledger-border: rgba(255,255,255,0.10);
+      --ch-deck: #11161E;
+      --ch-deck-border: rgba(255,255,255,0.09);
+      --ch-slot: #0B0F15;
+      --ch-slot-border: rgba(255,255,255,0.14);
+      --ch-ink: #F4F7FB;
+      --ch-muted: #8C98AA;
+      --ch-copper: #F3B05C;
+      background-image:
+        radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--brand) 22%, transparent) 0%, transparent 62%),
+        radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+    }
+    body[data-design="4"]::before, body[data-design="4"]::after { display: none; }
+    body[data-design="4"] .main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+    .ch-brand-pill {
+      display: inline-flex; align-items: center; justify-content: center; padding: 7px 14px; border-radius: 12px;
+      background: var(--ch-ledger); border: 1px solid var(--ch-ledger-border);
+      color: var(--ch-ink); font-size: 15px; font-weight: 900; letter-spacing: 2.2px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+    }
+    html.dark .ch-brand-pill { box-shadow: none; }
+    body[data-design="4"] .settings-btn {
+      border-radius: 50%; background: var(--ch-ledger); border: 1px solid var(--ch-ledger-border);
+      color: var(--ch-ink); box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+    }
+    html.dark body[data-design="4"] .settings-btn { box-shadow: none; }
+
+    /* Monolith Stage */
+    .ch-monolith {
+      border-radius: 22px; padding: 12px 16px;
+      background: linear-gradient(135deg, var(--ch-mono-top), var(--ch-mono-bot));
+      border: 1px solid var(--ch-mono-border);
+      box-shadow: 0 14px 28px color-mix(in srgb, var(--brand-deep) 28%, transparent);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    html.dark .ch-monolith { box-shadow: none; }
+    .ch-led-bar {
+      display: grid; grid-template-columns: repeat(32, 1fr); gap: 2.5px; height: 8px;
+    }
+    .ch-led-seg { border-radius: 2px; background: rgba(255,255,255,0.10); transition: background 0.25s ease; }
+    .ch-led-seg.net { background: var(--accent); }
+    .ch-led-seg.ded { background: var(--ch-amber-led); }
+    .ch-led-seg.fee { background: var(--ch-fee-led); }
+
+    .ch-dual-row { display: flex; align-items: center; gap: 12px; }
+    .ch-principal-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ch-mono-lbl { font-size: 11px; font-weight: 600; color: var(--ch-mono-muted); }
+    .ch-principal-val {
+      direction: ltr; text-align: end; font-size: clamp(24px, 6.8vw, 28px); font-weight: 900;
+      letter-spacing: -0.6px; color: var(--ch-mono-ink); font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ch-vdiv { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(255,255,255,0.16); }
+    .ch-dur-cap {
+      width: 50px; height: 50px; flex-shrink: 0; padding: 3px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .ch-dur-num { font-size: 16px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .ch-dur-suf { font-size: 9px; font-weight: 600; color: var(--ch-mono-muted); }
+    .ch-ruler-wrap { position: relative; height: 16px; display: flex; align-items: flex-end; }
+    .ch-ruler-ticks {
+      width: 100%; height: 8px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4px;
+    }
+    .ch-ruler-ticks i { display: block; width: 1px; height: 3px; background: rgba(255,255,255,0.16); border-radius: 1px; }
+    .ch-ruler-ticks i.mid { height: 5.5px; background: rgba(255,255,255,0.34); }
+    .ch-ruler-ticks i.maj { width: 1.6px; height: 8px; background: rgba(255,255,255,0.44); }
+    .ch-ruler-needle {
+      position: absolute; top: 1px; width: 0; height: 0; transform: translateX(-50%);
+      border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5.5px solid var(--accent);
+      transition: left 0.25s cubic-bezier(.22,1,.36,1), opacity 0.2s;
+    }
+
+    /* Spotlight Ribbon (50/50 aligned with ledger columns) */
+    .ch-spotlight {
+      min-height: 50px; border-radius: 18px; padding: 5px 0;
+      background: linear-gradient(135deg, var(--brand-deep), var(--brand));
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 25%, transparent);
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+    }
+    html.dark .ch-spotlight { box-shadow: none; }
+    .ch-spot-col {
+      min-width: 0; padding: 0 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+    }
+    .ch-spot-lbl { font-size: 10.5px; line-height: 13px; font-weight: 600; color: rgba(255,255,255,0.84); }
+    .ch-spot-val {
+      direction: ltr; text-align: center; width: 100%; font-size: 16px; line-height: 20px; font-weight: 800;
+      color: #F5B041; font-variant-numeric: tabular-nums;
+    }
+    .ch-cadence-wrap { display: flex; align-items: center; justify-content: flex-end; padding-inline-end: 14px; }
+    .ch-cadence-slot {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.34);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ch-cadence { display: flex; align-items: flex-end; gap: 2px; height: 18px; width: 28px; flex-shrink: 0; }
+    .ch-cadence span { flex: 1; border-radius: 99px; background: rgba(255,255,255,0.25); transition: background 0.25s ease; }
+    .ch-cadence span.on { background: #FFFFFF; }
+
+    /* Editorial Bento Ledger */
+    .ch-ledger {
+      border-radius: 16px; background: var(--ch-ledger); border: 1px solid var(--ch-ledger-border);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05); overflow: hidden;
+    }
+    html.dark .ch-ledger { box-shadow: none; }
+    .ch-net-row {
+      min-height: 50px;
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+      border-bottom: 1px solid var(--ch-ledger-border);
+    }
+    .ch-net-cell {
+      padding: 7px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      min-width: 0; text-align: center;
+    }
+    .ch-lbl-line { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; line-height: 13px; font-weight: 600; color: var(--ch-muted); }
+    .ch-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .ch-dot.sm { width: 5px; height: 5px; }
+    .ch-dot.net { background: var(--accent); }
+    .ch-dot.ded { background: var(--ch-copper); }
+    .ch-dot.fee { background: var(--ch-fee-led); }
+    .ch-net-val {
+      direction: ltr; text-align: center; width: 100%; font-size: 15.5px; line-height: 19px; font-weight: 800;
+      color: var(--ch-ink); font-variant-numeric: tabular-nums;
+    }
+    .ch-split-row { min-height: 50px; display: grid; grid-template-columns: 1fr 1px 1fr; align-items: stretch; }
+    .ch-split-cell { padding: 7px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; text-align: center; }
+    .ch-split-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; line-height: 13px; font-weight: 600; color: var(--ch-muted); }
+    .ch-split-val {
+      direction: ltr; text-align: center; width: 100%; font-size: 15.5px; line-height: 19px; font-weight: 800;
+      color: var(--ch-ink); font-variant-numeric: tabular-nums;
+    }
+    .ch-split-val.ded { color: var(--ch-copper); }
+    .ch-split-val.monthly { color: var(--brand-deep); }
+    html.dark .ch-split-val.monthly { color: var(--accent); }
+    .ch-split-sep { background: var(--ch-ledger-border); }
+
+    /* Hardware Fader Deck */
+    .ch-deck {
+      border-radius: 30px; padding: 24px; background: var(--ch-deck);
+      border: 1px solid var(--ch-deck-border); display: flex; flex-direction: column; gap: 18px;
+    }
+    .ch-input-row { display: flex; align-items: center; gap: 12px; }
+    .ch-dur-btn {
+      min-width: 92px; height: 62px; padding: 0 14px; border-radius: 18px; flex-shrink: 0;
+      background: var(--ch-slot); border: 1px solid var(--ch-slot-border);
+      color: var(--ch-ink); font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .ch-dur-btn::before, .ch-dur-btn::after {
+      content: ''; width: 2.5px; height: 16px; border-radius: 99px; background: color-mix(in srgb, var(--ch-muted) 45%, transparent);
+    }
+    .ch-dur-btn.open { background: var(--ch-mono-top); border-color: var(--accent); color: var(--accent); }
+    .ch-dur-btn.open::before, .ch-dur-btn.open::after { background: var(--accent); }
+    .ch-input-box {
+      flex: 1; min-width: 0; height: 62px; border-radius: 18px;
+      background: var(--ch-slot); border: 1px solid var(--ch-slot-border); padding: 0 18px;
+      display: flex; align-items: center;
+    }
+    .ch-input-box:focus-within { border-color: var(--brand); border-width: 1.6px; }
+    .ch-input-box input { color: var(--ch-ink); font-weight: 900; font-size: 22px; }
+    .ch-reset-btn {
+      width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0;
+      background: var(--ch-mono-top); border: 1px solid var(--ch-mono-border);
+      color: var(--ch-mono-ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+    .ch-fader-tray {
+      height: 54px; border-radius: 14px; padding: 0 14px 0 10px;
+      background: var(--ch-slot); border: 1px solid var(--ch-slot-border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .ch-fader-badge {
+      width: 78px; height: 46px; border-radius: 12px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; color: var(--brand-deep);
+      background: color-mix(in srgb, var(--brand) 12%, transparent);
+    }
+    html.dark .ch-fader-badge { color: var(--accent); background: color-mix(in srgb, var(--brand) 18%, transparent); }
+    .ch-fader-badge.dur { color: var(--ch-copper); background: color-mix(in srgb, var(--ch-copper) 13%, transparent); }
+    .ch-slider {
+      direction: rtl; -webkit-appearance: none; appearance: none; flex: 1; height: 12px; border-radius: 6px;
+      background: var(--slider-bg, color-mix(in srgb, var(--ch-slot-border) 42%, transparent));
+      outline: none; cursor: pointer;
+    }
+    .ch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 26px; height: 38px; border-radius: 8px;
+      background: linear-gradient(90deg, var(--ch-mono-top) 0 42%, var(--fader-accent, var(--brand)) 42% 58%, var(--ch-mono-top) 58% 100%);
+      border: 1.6px solid rgba(255,255,255,0.28);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .ch-slider::-moz-range-thumb {
+      width: 26px; height: 38px; border-radius: 8px;
+      background: linear-gradient(90deg, var(--ch-mono-top) 0 42%, var(--fader-accent, var(--brand)) 42% 58%, var(--ch-mono-top) 58% 100%);
+      border: 1.6px solid rgba(255,255,255,0.28);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .ch-slider.dur { --fader-accent: var(--ch-copper); }
+
+    body[data-design="4"] .share-btn {
+      position: fixed; left: 16px; right: 16px; bottom: calc(10px + env(safe-area-inset-bottom));
+      max-width: 1040px; margin: 0 auto; min-height: 56px; border-radius: 18px;
+      background: linear-gradient(135deg, var(--ch-mono-top), var(--ch-mono-bot)); color: var(--ch-mono-ink);
+      border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
+      justify-content: center; box-shadow: 0 10px 24px color-mix(in srgb, var(--brand-deep) 28%, transparent); z-index: 10;
+    }
+    html.dark body[data-design="4"] .share-btn { box-shadow: none; }
+    body[data-design="4"] .share-btn:disabled {
+      background: var(--ch-deck); color: var(--ch-muted); border-color: var(--ch-deck-border); box-shadow: none;
+    }
+
+    .header, .main { position: relative; z-index: 1; }
+
+    .header {
+      padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .main {
+      padding: 6px 16px calc(26px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .layout-grid {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .col { display: flex; flex-direction: column; gap: 14px; }
+
+    @media (min-width: 840px) {
+      .header { max-width: 1040px; }
+      .layout-grid {
+        max-width: 1040px;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 20px;
+      }
+      .col-a { flex: 1.05; }
+      .col-b { flex: 0.95; }
+    }
+
+    /* Common brand / settings buttons */
+    .header-brand-group {
+      display: flex; align-items: center; gap: 10px;
+      flex: 1; min-width: 0;
+    }
+    .brand-secret-trigger {
+      background: transparent; border: 0; padding: 0; margin: 0; color: inherit;
+      min-height: 48px; min-width: 48px;
+      display: inline-flex; align-items: center; justify-content: flex-start;
+      flex-shrink: 0; cursor: default;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    .secret-profit-pill {
+      flex: 1; max-width: 240px; min-width: 0; height: 44px;
+      padding: 0 12px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scaleX(0.72); transform-origin: right center;
+      pointer-events: none;
+      transition: opacity 0.20s ease, transform 0.22s cubic-bezier(.22,1,.36,1);
+    }
+    .secret-profit-pill.open {
+      opacity: 1; transform: scaleX(1); pointer-events: auto; cursor: pointer;
+    }
+    html.dark .secret-profit-pill { box-shadow: none; }
+    body[data-design="2"] .secret-profit-pill {
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+    }
+    body[data-design="4"] .secret-profit-pill {
+      border-radius: 12px;
+      background: var(--ch-ledger);
+      border-color: var(--ch-ledger-border);
+      color: var(--ch-ink);
+    }
+    .secret-profit-val {
+      direction: ltr; font-size: 19px; font-weight: 800;
+      font-variant-numeric: tabular-nums; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    body[data-design="4"] .secret-profit-val { color: var(--ch-ink); }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-word { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+    .brand-badge {
+      background: transparent; color: var(--ink);
+      font-size: 22px; font-weight: 800; letter-spacing: 2px;
+    }
+    .brand-island {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border: 1px solid var(--card-border);
+      font-size: 16px; font-weight: 800; letter-spacing: 1.4px;
+    }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand-accent); }
+
+    .settings-btn {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--field-border);
+      color: var(--brand);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .settings-btn { color: var(--brand-accent); }
+    body[data-design="1"] .settings-btn,
+    body[data-design="2"] .settings-btn { border-radius: 50%; }
+
+    /* Shared input & months grid */
+    .amount-input {
+      width: 100%; border: 0; outline: none; background: transparent;
+      color: var(--ink); font-size: 19px; font-weight: 800;
+      font-variant-numeric: tabular-nums; direction: ltr; text-align: right;
+    }
+    .amount-input::placeholder { color: var(--muted-ink); font-size: 14px; font-weight: 500; }
+
+    .months-drawer {
+      display: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px;
+      direction: ltr;
+    }
+    .months-drawer.open { display: block; }
+    .months-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; justify-items: center;
+    }
+    @media (max-width: 420px) { .months-grid { grid-template-columns: repeat(5, 1fr); } }
+    .month-cell {
+      width: 100%; min-height: 46px;
+      border-radius: 12px; border: 1px solid var(--card-border);
+      background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .month-cell.circle { width: 46px; height: 46px; border-radius: 50%; }
+    .month-cell.selected {
+      background: var(--brand-deep); border-color: var(--brand-deep); color: #FFFFFF; font-weight: 700;
+    }
+
+    /* ================= DESIGN 0: SMART PASS TICKET (NEW DEFAULT) ================= */
+    .ticket-card {
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      box-shadow: 0 14px 30px var(--brand-glow);
+    }
+    .ticket-top {
+      background: linear-gradient(135deg, var(--brand-deep), var(--brand));
+      padding: 24px 20px;
+      color: #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .ticket-dur-pill {
+      padding: 8px 16px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+      font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .ticket-principal-big {
+      direction: ltr; font-size: clamp(26px, 7vw, 32px); font-weight: 800; letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .ticket-stack-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 3px 0;
+    }
+    .ticket-stack-lbl {
+      font-size: 13.5px; font-weight: 700; color: var(--label-ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ticket-stack-val {
+      direction: ltr; text-align: left;
+      font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;
+      color: var(--ink); white-space: nowrap;
+    }
+    .ticket-stack-val.ded { color: var(--alloc-ded); }
+    .ticket-stack-val.net { color: var(--brand); }
+    html.dark .ticket-stack-val.net { color: var(--brand-accent); }
+    .fader-inline-row {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .fader-inline-badge {
+      width: 86px; height: 54px; flex-shrink: 0;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--field-border);
+      color: var(--label-ink);
+      font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      white-space: nowrap;
+    }
+    .fader-inline-row .fader-slider {
+      flex: 1; min-width: 0; margin: 0;
+    }
+    .ticket-top-row { display: flex; justify-content: space-between; align-items: center; }
+    .pass-badge {
+      padding: 3px 9px; border-radius: 6px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+      font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px;
+    }
+    .ticket-principal-pill {
+      direction: ltr; padding: 4px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .ticket-label-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.82);
+    }
+    .ticket-net-value {
+      direction: ltr; text-align: right;
+      font-size: 31px; font-weight: 800; letter-spacing: -0.4px;
+      font-variant-numeric: tabular-nums; line-height: 1.18;
+    }
+    .ticket-perf {
+      position: relative; height: 20px;
+      background: linear-gradient(to bottom, var(--brand-deep) 50%, var(--surface) 50%);
+      display: flex; align-items: center;
+    }
+    .ticket-perf-line {
+      width: calc(100% - 32px); margin: 0 auto;
+      border-top: 1.5px dashed rgba(255,255,255,0.32);
+    }
+    .ticket-perf::before, .ticket-perf::after {
+      content: ''; position: absolute; top: 50%; transform: translateY(-50%);
+      width: 20px; height: 20px; border-radius: 50%; background: var(--bg);
+    }
+    .ticket-perf::before { right: -10px; }
+    .ticket-perf::after { left: -10px; }
+
+    .ticket-bottom {
+      padding: 6px 18px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .ticket-monthly-row {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
+    }
+    .ticket-micro { font-size: 11px; font-weight: 700; color: var(--muted-ink); }
+    .ticket-monthly-val {
+      direction: ltr; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;
+      color: var(--ink); line-height: 1.15;
+    }
+    .per-month-chip {
+      padding: 5px 10px; border-radius: 8px;
+      background: var(--soft-container); color: var(--on-soft-container);
+      font-size: 11px; font-weight: 700;
+    }
+    .alloc-bar {
+      display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden;
+      background: var(--surface-subtle);
+    }
+    .alloc-seg { height: 100%; transition: width 0.42s ease; }
+    .alloc-legend {
+      display: flex; justify-content: space-between; gap: 6px; margin-top: 7px;
+      font-size: 10.5px; font-weight: 600; color: var(--muted-ink);
+    }
+    .alloc-dot-item { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+    .alloc-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .ledger-divider { height: 1px; background: var(--card-border); opacity: 0.7; }
+    .ledger-row { display: flex; align-items: center; }
+    .ledger-cell { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ledger-vline { width: 1px; height: 34px; background: var(--card-border); margin: 0 12px; opacity: 0.8; }
+    .ledger-val {
+      direction: ltr; text-align: right; font-size: 15px; font-weight: 800;
+      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ledger-val.ded { color: var(--alloc-ded); }
+
+    .sp-dock {
+      background: var(--surface); border: 1px solid var(--card-border);
+      border-radius: 32px; padding: 26px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .sp-input-row { display: flex; align-items: center; gap: 12px; }
+    .sp-step-btn {
+      width: 62px; height: 64px; flex-shrink: 0;
+      border-radius: 20px; border: 1px solid var(--field-border);
+      background: var(--surface-subtle); color: var(--label-ink);
+      font-size: 24px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sp-step-btn.plus { background: var(--soft-container); color: var(--on-soft-container); }
+    .sp-input-box {
+      flex: 1; min-width: 0; height: 64px; padding: 0 18px;
+      border-radius: 20px; border: 1px solid var(--field-border);
+      background: var(--surface-subtle); display: flex; align-items: center;
+    }
+    .sp-input-box:focus-within { border: 2px solid var(--brand); }
+    .quick-amount-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; direction: ltr;
+    }
+    .qa-chip {
+      min-height: 44px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: var(--surface-subtle);
+      color: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .qa-chip.active { background: var(--brand-deep); border-color: var(--brand-deep); color: #FFFFFF; }
+
+    .fader-head { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+    .fader-label { font-size: 13.5px; font-weight: 800; color: var(--muted-ink); }
+    .fader-chip {
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-subtle); border: 1px solid var(--card-border);
+      color: var(--label-ink); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .fader-slider {
+      width: 100%; height: 46px; margin: 0;
+      -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
+    }
+    .fader-slider::-webkit-slider-runnable-track {
+      height: 14px; border-radius: 7px; background: var(--slider-bg, var(--card-border));
+    }
+    .fader-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 38px; height: 38px; margin-top: -12px;
+      border-radius: 50%; border: 2.5px solid #FFFFFF;
+      background:
+        linear-gradient(90deg, transparent 36%, rgba(255,255,255,0.85) 36%, rgba(255,255,255,0.85) 43%, transparent 43%, transparent 57%, rgba(255,255,255,0.85) 57%, rgba(255,255,255,0.85) 64%, transparent 64%) center / 100% 14px no-repeat,
+        var(--brand-deep);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.34);
+    }
+    .fader-slider::-moz-range-track {
+      height: 14px; border-radius: 7px; background: var(--slider-bg, var(--card-border));
+    }
+    .fader-slider::-moz-range-thumb {
+      width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #FFFFFF;
+      background:
+        linear-gradient(90deg, transparent 36%, rgba(255,255,255,0.85) 36%, rgba(255,255,255,0.85) 43%, transparent 43%, transparent 57%, rgba(255,255,255,0.85) 57%, rgba(255,255,255,0.85) 64%, transparent 64%) center / 100% 14px no-repeat,
+        var(--brand-deep);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.34);
+    }
+    .dur-trigger-row { display: flex; justify-content: space-between; align-items: center; }
+    .dur-pill-btn {
+      min-width: 92px; height: 64px; padding: 0 18px; border-radius: 20px; flex-shrink: 0;
+      border: 1px solid var(--field-border); background: var(--soft-container);
+      color: var(--on-soft-container); font-size: 22px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      white-space: nowrap;
+    }
+    .dur-pill-btn.open { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+
+    /* ================= DESIGN 1: GEOPULSE HYBRID ================= */
+    .geo-hero {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 18px 16px;
+      background: linear-gradient(135deg, var(--brand-deep), var(--brand));
+      color: #FFFFFF; box-shadow: 0 14px 30px var(--brand-glow);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .geo-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .geo-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .geo-dur-pill {
+      padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 10.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+      color: rgba(255,255,255,0.94);
+    }
+    .geo-net { direction: ltr; text-align: left; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .geo-orb { position: relative; width: 104px; height: 104px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .geo-orb svg { position: absolute; inset: 0; width: 104px; height: 104px; transform: rotate(-90deg); }
+    .geo-orb-center {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: color-mix(in srgb, var(--brand-deep) 55%, transparent);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .geo-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .geo-stat-tile {
+      background: var(--surface); border: 1px solid var(--card-border); border-radius: 18px;
+      padding: 12px; display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .geo-medallion {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--soft-container); color: var(--on-soft-container);
+    }
+    .geo-medallion.ded { background: var(--alloc-ded-bg); color: var(--alloc-ded); }
+    .geo-circle-btn {
+      width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%;
+      border: 1px solid var(--field-border); background: var(--surface-subtle);
+      color: var(--label-ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .geo-circle-btn.picker {
+      width: auto; min-width: 76px; padding: 0 16px; border-radius: 999px;
+      background: var(--surface-subtle); color: var(--label-ink);
+      font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .geo-circle-btn.picker.open { background: var(--surface-subtle); border-color: var(--brand); color: var(--brand); }
+    .quick-circle-tray {
+      background: var(--surface-subtle); border: 1px solid var(--card-border); border-radius: 16px;
+      padding: 8px; display: flex; justify-content: space-between; direction: ltr;
+    }
+    .quick-bubble {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid var(--card-border); background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .quick-bubble.selected { background: var(--brand-deep); border-color: var(--brand-deep); color: #FFFFFF; }
+    .geo-slider-row { display: flex; align-items: center; gap: 10px; }
+    .geo-slider-badge {
+      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+      background: var(--soft-container); border: 1px solid var(--card-border);
+      color: var(--on-soft-container); font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .round-slider {
+      width: 100%; height: 48px; margin: 0;
+      -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
+    }
+    .round-slider::-webkit-slider-runnable-track {
+      height: 14px; border-radius: 999px; background: var(--slider-bg, var(--card-border));
+    }
+    .round-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px;
+      border-radius: 50%; background: var(--brand-deep); border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.28);
+    }
+    .round-slider::-moz-range-track {
+      height: 14px; border-radius: 999px; background: var(--slider-bg, var(--card-border));
+    }
+    .round-slider::-moz-range-thumb {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--brand-deep); border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.28);
+    }
+
+    /* ================= DESIGN 2: RADIAL ARC GAUGE ================= */
+    .rad-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .rad-gauge-wrap { position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center; }
+    .rad-gauge-wrap svg { position: absolute; inset: 0; width: 236px; height: 236px; }
+    .rad-core {
+      width: 164px; height: 164px; border-radius: 50%;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--card-border); box-shadow: 0 8px 24px rgba(15,23,42,0.09);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px;
+    }
+    .rad-monthly { direction: ltr; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rad-dur-pill {
+      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--soft-container); color: var(--on-soft-container);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .rad-pills-row { display: flex; gap: 10px; }
+    .rad-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border: 1px solid var(--card-border); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .rad-capsule {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--card-border); border-radius: 32px; padding: 26px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 20px;
+    }
+    .rad-pill-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 4px; border-radius: 999px; background: var(--surface-subtle);
+      border: 1px solid var(--card-border); direction: ltr;
+    }
+    .rad-pill-step {
+      min-height: 40px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--label-ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .rad-pill-step.selected { background: var(--brand-deep); color: #FFFFFF; }
+    .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .insight-tile {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--card-border); border-radius: 20px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    }
+
+    /* ================= DESIGN 3: GRADIENT DETAILS CARD (V1) ================= */
+    body[data-design="3"] .settings-btn { border-radius: 50%; color: var(--ink); }
+    .gd-hero {
+      position: relative; overflow: hidden; border-radius: 28px; padding: 20px;
+      background: linear-gradient(135deg, var(--brand-deep), var(--brand));
+      color: #FFFFFF; box-shadow: 0 16px 34px var(--brand-glow);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .gd-hero::before, .gd-hero::after {
+      content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+    }
+    .gd-hero::before {
+      width: 190px; height: 190px; background: rgba(255,255,255,0.08);
+      top: -68px; left: -52px;
+    }
+    .gd-hero::after {
+      width: 150px; height: 150px; background: rgba(255,255,255,0.06);
+      bottom: -56px; right: -42px;
+    }
+    .gd-title { position: relative; z-index: 1; font-size: 18px; font-weight: 700; margin: 0; text-align: center; }
+    .gd-top-box {
+      position: relative; z-index: 1; width: 100%; border-radius: 16px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .gd-dur-pill {
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.20); color: #FFFFFF;
+      font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .gd-principal { direction: ltr; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .gd-rows-box {
+      position: relative; z-index: 1; width: 100%; border-radius: 18px;
+      background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.16);
+      padding: 4px 14px; display: flex; flex-direction: column;
+    }
+    .gd-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0;
+    }
+    .gd-row + .gd-row { border-top: 1px solid rgba(255,255,255,0.14); }
+    .gd-lbl { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.88); }
+    .gd-lbl.em { font-weight: 700; color: #FFFFFF; }
+    .gd-val { direction: ltr; font-size: 15.5px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .gd-val.ded { color: #F5B041; }
+    .gd-val.em { font-size: 17px; font-weight: 800; }
+    .gd-panel {
+      background: var(--surface); border: 1px solid var(--card-border);
+      border-radius: 24px; padding: 16px 14px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.07);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .gd-input-row { display: flex; align-items: center; gap: 8px; }
+    .gd-dur-btn {
+      min-width: 78px; height: 62px; padding: 0 16px; border-radius: 16px;
+      border: 1px solid var(--field-border); background: var(--soft-container);
+      color: var(--on-soft-container); font-size: 19px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .gd-dur-btn.open { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .gd-input-box {
+      flex: 1; min-width: 0; height: 62px; border-radius: 16px;
+      background: var(--surface-subtle); border: 1px solid var(--field-border);
+      padding: 0 14px; display: flex; align-items: center;
+    }
+    .gd-refresh-btn {
+      width: 50px; height: 62px; border-radius: 16px; flex-shrink: 0;
+      border: 1px solid var(--field-border); background: var(--surface-subtle);
+      color: var(--label-ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .gd-slider-row { display: flex; align-items: center; gap: 10px; }
+    .gd-badge {
+      width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+      background: var(--soft-container); border: 1px solid var(--field-border);
+      color: var(--on-soft-container); font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Share button */
+    .share-btn {
+      width: 100%; min-height: 54px; border-radius: 16px; border: 0;
+      background: var(--brand-deep); color: #FFFFFF; padding: 0 16px;
+      font-size: 14.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; box-shadow: 0 8px 20px var(--brand-glow);
+    }
+    body[data-design="0"] .main, body[data-design="1"] .main, body[data-design="2"] .main, body[data-design="3"] .main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+    body[data-design="0"] .share-btn {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      width: calc(100% - 32px); max-width: 620px; min-height: 52px;
+      justify-content: center; z-index: 20;
+    }
+    @media (min-width: 840px) {
+      body[data-design="0"] .share-btn { max-width: 1040px; }
+    }
+    body[data-design="1"] .share-btn { border-radius: 18px; background: var(--brand); }
+    body[data-design="2"] .share-btn { border-radius: 999px; justify-content: center; gap: 8px; }
+    body[data-design="3"] .share-btn { border-radius: 999px; background: var(--brand); justify-content: center; gap: 8px; }
+    .share-btn:disabled { background: var(--secondary-btn); color: var(--muted-ink); box-shadow: none; cursor: not-allowed; }
+    .share-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center;
+    }
+    body[data-design="1"] .share-badge { border-radius: 50%; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10, 14, 23, 0.55);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 470px; max-height: 90dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--card-border);
+      border-radius: 24px; padding: 18px; box-shadow: 0 24px 52px rgba(0, 0, 0, 0.32);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { margin: 0; font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+    .settings-sub-hint { margin: 3px 0 0; font-size: 11.5px; font-weight: 500; color: var(--muted-ink); }
+    .close-btn {
+      width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--card-border);
+      background: var(--surface-subtle); color: var(--label-ink); font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .settings-group-card {
+      background: var(--surface-subtle); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .section-title { margin: 0; font-size: 13px; font-weight: 800; color: var(--label-ink); }
+
+    /* 6-Design Switcher Grid */
+    .design-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .design-option {
+      min-height: 60px; padding: 8px 10px; border-radius: 14px;
+      border: 1px solid var(--field-border); background: var(--surface);
+      color: var(--ink); font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 9px; cursor: pointer; text-align: right;
+    }
+    .design-option:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .design-option.selected {
+      background: var(--soft-container); border: 2px solid var(--brand);
+      color: var(--on-soft-container); font-weight: 700;
+    }
+    .design-option-info {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; flex: 1;
+    }
+    .design-active-badge {
+      display: inline-block; font-size: 10px; font-weight: 800; line-height: 1.2;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--brand); color: #FFFFFF;
+    }
+    .design-mini {
+      width: 42px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      border: 1px solid var(--card-border); background: var(--surface);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .palette-option {
+      min-height: 78px; padding: 8px 5px; border-radius: 14px;
+      border: 1px solid var(--field-border); background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; color: var(--ink); font-size: 11.5px; font-weight: 500;
+    }
+    .palette-option.selected {
+      background: var(--soft-container); border: 2px solid var(--brand);
+      color: var(--on-soft-container); font-weight: 700;
+    }
+    .mini-swatch {
+      width: 100%; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 6px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .mode-segment {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+      border-radius: 16px; background: var(--surface); border: 1px solid var(--field-border);
+    }
+    .mode-btn {
+      min-height: 48px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; color: var(--muted-ink); font-size: 14px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .mode-btn.selected {
+      background: var(--soft-container); border-color: var(--brand); color: var(--on-soft-container); font-weight: 700;
+    }
+    .toggle-list {
+      background: var(--surface); border: 1px solid var(--card-border); border-radius: 14px; overflow: hidden;
+    }
+    .toggle-row {
+      width: 100%; min-height: 60px; padding: 10px 12px; border: 0; background: transparent;
+      display: flex; align-items: center; gap: 10px; text-align: right; cursor: pointer; color: var(--ink);
+    }
+    .toggle-row + .toggle-row { border-top: 1px solid color-mix(in srgb, var(--card-border) 70%, transparent); }
+    .toggle-icon-box {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface-subtle); color: var(--muted-ink);
+    }
+    .toggle-row.on .toggle-icon-box { background: var(--soft-container); color: var(--brand-deep); }
+    .toggle-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .toggle-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .toggle-sub { font-size: 11px; color: var(--muted-ink); line-height: 1.35; }
+    .toggle-pill {
+      position: relative; width: 48px; height: 28px; border-radius: 999px; flex-shrink: 0;
+      background: var(--surface-subtle); border: 1.5px solid var(--field-border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .toggle-pill::after {
+      content: ''; position: absolute; top: 50%; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+      transform: translateY(-50%); background: var(--muted-ink);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .toggle-row.on .toggle-pill { background: var(--brand-deep); border-color: var(--brand-deep); }
+    .toggle-row.on .toggle-pill::after { transform: translate(20px, -50%); background: #FFFFFF; }
+    .save-btn {
+      width: 100%; min-height: 52px; border-radius: 16px; border: 0;
+      background: var(--brand-deep); color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(20px); background: #0F172A; color: #FFFFFF;
+      padding: 10px 18px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Animated Launch Splash (1.5s) */
+    .lc-splash {
+      position: fixed; inset: 0; z-index: 200; background: #F2F4F8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.32s ease;
+    }
+    .lc-splash.done { opacity: 0; pointer-events: none; }
+    .lc-splash-logo {
+      width: 112px; height: 112px; object-fit: contain; mix-blend-mode: multiply;
+      opacity: 0; transform: scale(0.86);
+      transition: opacity 0.26s cubic-bezier(.22,1,.36,1), transform 0.30s cubic-bezier(.22,1,.36,1);
+    }
+    .lc-splash.show-logo .lc-splash-logo { opacity: 1; transform: scale(1); }
+    .lc-splash-wordmark {
+      direction: ltr; display: inline-flex; align-items: baseline; justify-content: center;
+      opacity: 0; transition: opacity 0.23s ease 0.08s;
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    }
+    .lc-splash.show-logo .lc-splash-wordmark { opacity: 1; }
+    .lc-cap { font-size: 27px; font-weight: 900; color: #2B3038; letter-spacing: -0.2px; }
+    .lc-tail {
+      display: inline-block; overflow: hidden; white-space: nowrap; max-width: 0; opacity: 0;
+      font-size: 24px; font-weight: 600; color: #565D68;
+      transform: translateX(-6px);
+      transition: max-width 0.52s cubic-bezier(.22,1,.36,1), opacity 0.38s ease, transform 0.52s cubic-bezier(.22,1,.36,1);
+    }
+    .lc-tail-calc { transition-delay: 0.06s; }
+    .lc-gap {
+      display: inline-block; width: 1px;
+      transition: width 0.48s cubic-bezier(.22,1,.36,1);
+    }
+    .lc-splash.expanded .lc-tail-loan { max-width: 70px; opacity: 1; transform: translateX(0); }
+    .lc-splash.expanded .lc-tail-calc { max-width: 140px; opacity: 1; transform: translateX(0); }
+    .lc-splash.expanded .lc-gap { width: 7px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .calc-modal-card { max-width: 396px; }
+    .calc-display-box {
+      background: var(--subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .calc-expr {
+      direction: ltr;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 19px;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-readout {
+      direction: ltr;
+      text-align: right;
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+    .calc-readout.error { color: var(--danger); font-size: 24px; }
+    .calc-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      direction: ltr;
+    }
+    .calc-key {
+      min-height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .calc-key:active { transform: scale(0.96); }
+    .calc-key.action { background: var(--subtle); color: var(--label); }
+    .calc-key.clear { color: var(--danger); }
+    .calc-key.op {
+      background: var(--soft-container);
+      border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+      color: var(--brand-deep);
+      font-size: 22px;
+    }
+    .calc-key.op.active { background: var(--brand); color: #fff; }
+    .calc-key.eq {
+      background: var(--brand-deep);
+      border-color: var(--brand-deep);
+      color: #fff;
+      font-size: 22px;
+    }
+  </style>
+</head>
+<body data-design="0">
+  <div class="lc-splash" id="lcSplash" aria-hidden="true">
+    <img src="./assets/lc_icon.png" alt="LC" class="lc-splash-logo" />
+    <div class="lc-splash-wordmark" dir="ltr">
+      <span class="lc-cap">L</span><span class="lc-tail lc-tail-loan">oan</span><span class="lc-gap"></span><span class="lc-cap">C</span><span class="lc-tail lc-tail-calc">alculator</span>
+    </div>
+  </div>
+  <header class="header" id="appHeader"></header>
+  <main class="main">
+    <div class="layout-grid" id="appRoot"></div>
+  </main>
+
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="settingsTitle"><span class="brand-dot" aria-hidden="true"></span>إعدادات LC</h2>
+          <p class="settings-sub-hint">يُحفظ اختيارك تلقائياً داخل التطبيق</p>
+        </div>
+        <button type="button" class="close-btn" id="closeSettingsBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="settings-group-card">
+        <p class="section-title">السمات والتصاميم (5)</p>
+        <div class="design-grid" id="designGrid"></div>
+      </div>
+
+      <div class="settings-group-card">
+        <p class="section-title">الألوان والوضع</p>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div class="mode-segment">
+          <button type="button" class="mode-btn" id="lightModeBtn">☀️ فاتح</button>
+          <button type="button" class="mode-btn" id="darkModeBtn">🌙 داكن</button>
+        </div>
+      </div>
+
+      <div class="settings-group-card">
+        <p class="section-title">أدوات التحكم</p>
+        <div class="toggle-list">
+          <button type="button" class="toggle-row on" id="shakeResetToggle" role="switch" aria-checked="true">
+            <span class="toggle-icon-box" aria-hidden="true">📳</span>
+            <span class="toggle-text">
+              <span class="toggle-title">الهز للتهيئة</span>
+              <span class="toggle-sub">هز الهاتف لإعادة المبلغ والمدة وكل الأرقام إلى الصفر</span>
+            </span>
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="toggle-row on" id="volumeDurationToggle" role="switch" aria-checked="true">
+            <span class="toggle-icon-box" aria-hidden="true">🔊</span>
+            <span class="toggle-text">
+              <span class="toggle-title">زر الصوت لتغيير المدة</span>
+              <span class="toggle-sub">استخدام أزرار رفع وخفض الصوت لتعديل المدة شهراً بشهر</span>
+            </span>
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-group-card" style="display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center;">
+        <div style="font-weight: 800; font-size: 15px; color: var(--ink);">Designed by C.A Saif Ali Hussein</div>
+        <div style="font-weight: 700; font-size: 13.5px; color: var(--brand);">L.C V3.0 2026</div>
+      </div>
+
+      <button type="button" class="save-btn" id="saveSettingsBtn">حفظ</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="calcModal" role="dialog" aria-modal="true" aria-labelledby="calcModalTitle">
+    <div class="modal-card calc-modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="calcModalTitle">🧮 الآلة الحاسبة</h2>
+        <button type="button" class="close-btn" id="closeCalcBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="calc-display-box">
+        <div class="calc-expr" id="calcExpr"></div>
+        <div class="calc-readout" id="calcReadout">0</div>
+      </div>
+      <div class="calc-keypad" id="calcKeypad">
+        <button type="button" class="calc-key action clear" data-calc="clear">C</button>
+        <button type="button" class="calc-key action" data-calc="back" aria-label="حذف رقم">⌫</button>
+        <button type="button" class="calc-key action" data-calc="percent">%</button>
+        <button type="button" class="calc-key op" data-calc-op="÷">÷</button>
+        <button type="button" class="calc-key" data-calc-digit="7">7</button>
+        <button type="button" class="calc-key" data-calc-digit="8">8</button>
+        <button type="button" class="calc-key" data-calc-digit="9">9</button>
+        <button type="button" class="calc-key op" data-calc-op="×">×</button>
+        <button type="button" class="calc-key" data-calc-digit="4">4</button>
+        <button type="button" class="calc-key" data-calc-digit="5">5</button>
+        <button type="button" class="calc-key" data-calc-digit="6">6</button>
+        <button type="button" class="calc-key op" data-calc-op="-">-</button>
+        <button type="button" class="calc-key" data-calc-digit="1">1</button>
+        <button type="button" class="calc-key" data-calc-digit="2">2</button>
+        <button type="button" class="calc-key" data-calc-digit="3">3</button>
+        <button type="button" class="calc-key op" data-calc-op="+">+</button>
+        <button type="button" class="calc-key" data-calc-digit="00">00</button>
+        <button type="button" class="calc-key" data-calc-digit="0">0</button>
+        <button type="button" class="calc-key" data-calc="dot">.</button>
+        <button type="button" class="calc-key eq" data-calc="eq">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const MIN_MONTHS = 12;
+      const MAX_MONTHS = 40;
+      const MAX_PRINCIPAL_DIGITS = 15;
+      const QUICK_DURATIONS = [12, 18, 24, 36, 40];
+      const QUICK_AMOUNTS = [5, 10, 15, 25, 40];
+      const RATES = { fs: 4.0, training: 3.0, commission: 0.526346 };
+
+      const DESIGNS = [
+        { index: 0, name: 'رقمي', defaultColor: 3 },
+        { index: 4, name: 'عصري', defaultColor: 1 },
+        { index: 2, name: 'ذكي', defaultColor: 2 },
+        { index: 1, name: 'هجين', defaultColor: 0 },
+        { index: 3, name: 'كلاسيكي', defaultColor: 0 }
+      ];
+
+      const PALETTES = [
+        { index: 0, name: 'أردوازي', main: '#3E5C76', deep: '#233748', accent: '#7D9DB8', glow: 'rgba(62,92,118,0.28)', orbA: 'rgba(62,92,118,0.12)', orbB: 'rgba(125,157,184,0.09)', softLight: '#D5E0EA', softDark: '#1A2937', onSoftDark: '#B3C9DE', lightBg: '#DAE2EA', lightSubtle: '#EAEEF3', lightCardBorder: '#B7C5D4', lightFieldBorder: '#9FB1C4' },
+        { index: 1, name: 'اخضر', main: '#4A6B5D', deep: '#2B443A', accent: '#83A597', glow: 'rgba(74,107,93,0.28)', orbA: 'rgba(74,107,93,0.12)', orbB: 'rgba(131,165,151,0.09)', softLight: '#D4E2DC', softDark: '#182B24', onSoftDark: '#B2D1C4', lightBg: '#DBE3DF', lightSubtle: '#ECF0EE', lightCardBorder: '#B8C6BF', lightFieldBorder: '#9FB2A9' },
+        { index: 2, name: 'جرافيت', main: '#454E59', deep: '#262C34', accent: '#8993A0', glow: 'rgba(69,78,89,0.28)', orbA: 'rgba(69,78,89,0.12)', orbB: 'rgba(137,147,160,0.09)', softLight: '#D7DCE2', softDark: '#1D2229', onSoftDark: '#C1C9D4', lightBg: '#DCE0E5', lightSubtle: '#ECEEF1', lightCardBorder: '#BBC2CA', lightFieldBorder: '#A2ABB6' },
+        { index: 3, name: 'أسود', main: '#1A1C1F', deep: '#050607', accent: '#9EA5AF', glow: 'rgba(10,12,14,0.34)', orbA: 'rgba(26,28,31,0.12)', orbB: 'rgba(158,165,175,0.08)', softLight: '#DCDFE3', softDark: '#181A1E', onSoftDark: '#D2D6DC', lightBg: '#E0E2E5', lightSubtle: '#ECEEF0', lightCardBorder: '#C0C4C9', lightFieldBorder: '#A6ABB2' }
+      ];
+
+      const CURRENT_PREF_VERSION = 4;
+      const storedPrefVersion = Number(localStorage.getItem('loc_pref_version') ?? 0);
+      let initialDesign = 0;
+      let initialColor = DESIGNS.find(d => d.index === 0).defaultColor;
+      let initialDarkMode = false;
+
+      if (storedPrefVersion < CURRENT_PREF_VERSION) {
+        localStorage.setItem('loc_design_index', String(initialDesign));
+        localStorage.setItem('loc_design_schema', '2');
+        localStorage.setItem('loc_color_index', String(initialColor));
+        localStorage.setItem('loc_color_schema', '2');
+        localStorage.setItem('loc_dark_mode', 'false');
+        localStorage.setItem('loc_pref_version', String(CURRENT_PREF_VERSION));
+      } else {
+        const rawStoredDesign = Number(localStorage.getItem('loc_design_index') ?? 0);
+        const designSchema = Number(localStorage.getItem('loc_design_schema') ?? 1);
+        initialDesign = rawStoredDesign;
+        if (designSchema < 2) {
+          initialDesign = (rawStoredDesign === 5) ? 3 : ((rawStoredDesign >= 0 && rawStoredDesign <= 2) ? rawStoredDesign : 0);
+          localStorage.setItem('loc_design_index', String(initialDesign));
+          localStorage.setItem('loc_design_schema', '2');
+        } else if (!DESIGNS.some(d => d.index === initialDesign)) {
+          initialDesign = 0;
+        }
+
+        const fallbackColor = (DESIGNS.find(d => d.index === initialDesign) || DESIGNS[0]).defaultColor;
+        const storedColorRaw = localStorage.getItem('loc_color_index');
+        const rawStoredColor = storedColorRaw === null ? fallbackColor : Number(storedColorRaw);
+        const colorSchema = Number(localStorage.getItem('loc_color_schema') ?? 1);
+        initialColor = rawStoredColor;
+        if (storedColorRaw === null) {
+          initialColor = fallbackColor;
+        } else if (colorSchema < 2) {
+          initialColor = (rawStoredColor === 3) ? 2 : ((rawStoredColor === 4) ? 3 : ((rawStoredColor === 0 || rawStoredColor === 1) ? rawStoredColor : fallbackColor));
+          localStorage.setItem('loc_color_index', String(initialColor));
+          localStorage.setItem('loc_color_schema', '2');
+        } else if (!(initialColor >= 0 && initialColor < PALETTES.length)) {
+          initialColor = fallbackColor;
+        }
+        initialDarkMode = localStorage.getItem('loc_dark_mode') === 'true';
+      }
+
+      let state = {
+        principalDigits: '10000000',
+        selectedMonths: 12,
+        isMonthsOpen: false,
+        colorIndex: initialColor,
+        isDarkMode: initialDarkMode,
+        designIndex: initialDesign,
+        shakeToResetEnabled: localStorage.getItem('loc_shake_reset') !== 'false',
+        volumeDurationEnabled: localStorage.getItem('loc_volume_duration') !== 'false',
+        isZeroed: false,
+        isSecretProfitOpen: false
+      };
+
+      const appHeader = document.getElementById('appHeader');
+      const appRoot = document.getElementById('appRoot');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const designGrid = document.getElementById('designGrid');
+      const paletteGrid = document.getElementById('paletteGrid');
+      const lightModeBtn = document.getElementById('lightModeBtn');
+      const darkModeBtn = document.getElementById('darkModeBtn');
+      const shakeResetToggle = document.getElementById('shakeResetToggle');
+      const volumeDurationToggle = document.getElementById('volumeDurationToggle');
+      const toastEl = document.getElementById('toast');
+      const themeColorMeta = document.getElementById('themeColorMeta');
+
+      const PALETTE_ICON = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/></svg>`;
+      const GEAR_ICON = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+      const CALC_ICON = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>`;
+      const REFRESH_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>`;
+      const CAL_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>`;
+      const SHARE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`;
+      const WALLET_ICON = `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M21 7.28V5c0-1.1-.9-2-2-2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-2.28c.59-.35 1-.98 1-1.72V9c0-.74-.41-1.37-1-1.72zM20 9v6h-7V9h7zM5 19V5h14v2h-6c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h6v2H5z"/><circle cx="16" cy="12" r="1.5"/></svg>`;
+      const RECEIPT_ICON = `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM15 20H6c-.55 0-1-.45-1-1v-1h10v2zm4-1c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14z"/><rect x="9" y="7" width="6" height="2" rx="1"/><rect x="9" y="10" width="6" height="2" rx="1"/></svg>`;
+
+      function normalizeDigits(str) {
+        return str
+          .replace(/[\u0660-\u0669]/g, (c) => String.fromCharCode(48 + c.charCodeAt(0) - 0x0660))
+          .replace(/[\u06F0-\u06F9]/g, (c) => String.fromCharCode(48 + c.charCodeAt(0) - 0x06F0));
+      }
+      function extractPrincipalDigits(str) {
+        return normalizeDigits(str).replace(/[^0-9]/g, '').slice(0, MAX_PRINCIPAL_DIGITS);
+      }
+      function formatDottedInteger(digits) {
+        return digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+      }
+      function formatAmount(value) {
+        if (!Number.isFinite(value)) return '—';
+        const safe = Math.abs(value) < 0.5 ? 0 : Math.round(value);
+        return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(safe);
+      }
+      function roundToNearest250(value) {
+        return Math.round(value / 250) * 250;
+      }
+      function calculate(principal, months) {
+        if (!Number.isFinite(principal) || principal <= 0 || months < 1) return { isValid: false };
+        const yearFactor = months / 12;
+        const effectiveFsRate = RATES.fs * yearFactor;
+        const effectiveTrainingRate = RATES.training * yearFactor;
+        const effectiveTotalDeductionRate = effectiveFsRate + effectiveTrainingRate;
+        const totalDeductions = roundToNearest250((principal * effectiveTotalDeductionRate) / 100);
+        const fsDeduction = roundToNearest250((principal * effectiveFsRate) / 100);
+        const trainingDeduction = Math.max(0, totalDeductions - fsDeduction);
+        const netAmount = Math.round(principal - totalDeductions);
+        const rawPrincipalPart = principal / months;
+        const rawMonthlyFee = (principal * RATES.commission) / 100;
+        const monthlyTotal = roundToNearest250(rawPrincipalPart + rawMonthlyFee);
+        const totalFee = Math.round(rawMonthlyFee * months);
+        const totalRepayment = Math.round(principal + totalFee);
+        return { isValid: true, fsDeduction, trainingDeduction, totalDeductions, netAmount, monthlyTotal, totalFee, totalRepayment };
+      }
+      function getDurationLabel(m) { return m + ' ' + (m >= 11 ? 'شهراً' : 'أشهر'); }
+      function triggerTick() { try { if (navigator.vibrate) navigator.vibrate(10); } catch (_) {} }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function applyTheme() {
+        const p = PALETTES[state.colorIndex];
+        const root = document.documentElement;
+        root.classList.toggle('dark', state.isDarkMode);
+        document.body.setAttribute('data-design', String(state.designIndex));
+        root.style.setProperty('--brand', p.main);
+        root.style.setProperty('--brand-deep', p.deep);
+        root.style.setProperty('--brand-accent', p.accent);
+        root.style.setProperty('--accent', p.accent);
+        root.style.setProperty('--brand-glow', p.glow);
+        root.style.setProperty('--soft-container', state.isDarkMode ? p.softDark : p.softLight);
+        root.style.setProperty('--soft', state.isDarkMode ? p.softDark : p.softLight);
+        root.style.setProperty('--on-soft-container', state.isDarkMode ? p.onSoftDark : p.deep);
+        if (state.isDarkMode) {
+          root.style.setProperty('--bg', '#0E1217');
+          root.style.setProperty('--surface', '#171D25');
+          root.style.setProperty('--surface-subtle', '#212935');
+          root.style.setProperty('--subtle', '#212935');
+          root.style.setProperty('--card-border', '#2D3847');
+          root.style.setProperty('--field-border', '#3F4E62');
+          root.style.setProperty('--label', '#C8D2DE');
+          root.style.setProperty('--muted', '#8C9AAD');
+          root.style.setProperty('--orb-a', 'rgba(125,157,184,0.18)');
+          root.style.setProperty('--orb-b', 'rgba(125,157,184,0.11)');
+          themeColorMeta.setAttribute('content', '#0E1217');
+        } else {
+          root.style.setProperty('--bg', p.lightBg);
+          root.style.setProperty('--surface', '#FFFFFF');
+          root.style.setProperty('--surface-subtle', p.lightSubtle);
+          root.style.setProperty('--subtle', p.lightSubtle);
+          root.style.setProperty('--card-border', p.lightCardBorder);
+          root.style.setProperty('--field-border', p.lightFieldBorder);
+          root.style.setProperty('--label', '#334150');
+          root.style.setProperty('--muted', '#596778');
+          root.style.setProperty('--orb-a', p.orbA);
+          root.style.setProperty('--orb-b', p.orbB);
+          themeColorMeta.setAttribute('content', p.lightBg);
+        }
+        renderSettingsUI();
+      }
+
+      function buildMonthsGridHTML(useCircles) {
+        let html = '<div class="months-grid">';
+        for (let m = MIN_MONTHS; m <= MAX_MONTHS; m++) {
+          html += `<button type="button" class="month-cell${useCircles ? ' circle' : ''}${m === state.selectedMonths ? ' selected' : ''}" data-month="${m}">${m}</button>`;
+        }
+        return html + '</div>';
+      }
+
+      let holdSuppressOutsideClickUntil = 0;
+
+      function bindTwoSecondHold(el, onTrigger) {
+        if (!el) return;
+        let timerId = null;
+        const cancel = () => {
+          if (timerId !== null) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+        };
+        el.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          cancel();
+          timerId = setTimeout(() => {
+            timerId = null;
+            holdSuppressOutsideClickUntil = Date.now() + 450;
+            triggerTick();
+            onTrigger();
+          }, 2000);
+        });
+        el.addEventListener('pointerup', cancel);
+        el.addEventListener('pointercancel', cancel);
+        el.addEventListener('pointerleave', cancel);
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+
+      function syncSecretProfitUI() {
+        const pill = document.getElementById('secretProfitPill');
+        if (pill) {
+          pill.classList.toggle('open', state.isSecretProfitOpen);
+          pill.setAttribute('aria-hidden', String(!state.isSecretProfitOpen));
+        }
+      }
+
+      function renderDesign() {
+        const d = state.designIndex;
+        // Header
+        const calcBtnHtml = `<button type="button" class="settings-btn" id="openCalcBtn" aria-label="الآلة الحاسبة">${CALC_ICON}</button>`;
+        const gearOrPalette = (d === 4 || d === 3) ? GEAR_ICON : PALETTE_ICON;
+        let brandInnerHtml = `<span class="brand-word">LC</span>`;
+        if (d === 1) brandInnerHtml = `<span class="brand-badge">LC</span>`;
+        else if (d === 2) brandInnerHtml = `<span class="brand-island"><span class="brand-dot" style="width:9px;height:9px"></span>LC</span>`;
+        else if (d === 4) brandInnerHtml = `<span class="ch-brand-pill">LC</span>`;
+        else if (d === 3) brandInnerHtml = `<span class="brand-word" style="padding-inline-start:12px">LC</span>`;
+
+        appHeader.innerHTML = `
+          <div class="header-brand-group">
+            <button type="button" class="brand-secret-trigger" id="lcSecretTrigger" aria-label="LC">${brandInnerHtml}</button>
+            <div class="secret-profit-pill${state.isSecretProfitOpen ? ' open' : ''}" id="secretProfitPill" role="button" tabindex="0" aria-hidden="${!state.isSecretProfitOpen}">
+              <span class="secret-profit-val" id="secretProfitValue">0</span>
+            </div>
+          </div>
+          <div class="header-actions">${calcBtnHtml}<button type="button" class="settings-btn" id="openSettingsBtn" aria-label="الإعدادات">${gearOrPalette}</button></div>
+        `;
+        bindTwoSecondHold(document.getElementById('lcSecretTrigger'), () => {
+          state.isSecretProfitOpen = !state.isSecretProfitOpen;
+          syncSecretProfitUI();
+        });
+        document.getElementById('secretProfitPill')?.addEventListener('click', () => {
+          state.isSecretProfitOpen = false;
+          syncSecretProfitUI();
+        });
+        document.getElementById('openSettingsBtn').addEventListener('click', () => settingsModal.classList.add('open'));
+        document.getElementById('openCalcBtn').addEventListener('click', () => {
+          document.getElementById('principalInput')?.blur();
+          calcModal.classList.add('open');
+        });
+
+        const formattedInput = formatDottedInteger(state.principalDigits);
+
+        if (d === 0) {
+          appRoot.innerHTML = `
+            <div class="col col-a">
+              <section class="ticket-card">
+                <div class="ticket-top">
+                  <span class="ticket-dur-pill" id="cardDurationValue">12 شهراً</span>
+                  <span class="ticket-principal-big" id="principalSummaryValue">—</span>
+                </div>
+                <div class="ticket-perf" aria-hidden="true"><div class="ticket-perf-line"></div></div>
+                <div class="ticket-bottom" style="padding-top:10px;gap:10px">
+                  <div class="ticket-stack-row">
+                    <span class="ticket-stack-lbl">التدريب ودراسة الجدوى</span>
+                    <span class="ticket-stack-val ded" id="deductionsValue">—</span>
+                  </div>
+                  <div class="ledger-divider" style="opacity:0.6"></div>
+                  <div class="ticket-stack-row">
+                    <span class="ticket-stack-lbl">المبلغ المستلم</span>
+                    <span class="ticket-stack-val net" id="netAmountValue">—</span>
+                  </div>
+                  <div class="ledger-divider" style="opacity:0.6"></div>
+                  <div class="ticket-stack-row">
+                    <span class="ticket-stack-lbl">المبلغ المعاد</span>
+                    <span class="ticket-stack-val" id="totalRepaymentValue">—</span>
+                  </div>
+                  <div class="ledger-divider" style="opacity:0.6"></div>
+                  <div class="ticket-stack-row">
+                    <span class="ticket-stack-lbl">الدفعة الشهرية</span>
+                    <span class="ticket-stack-val" id="monthlyTotalValue">—</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="col col-b">
+              <section class="sp-dock">
+                <div class="sp-input-row">
+                  <button type="button" class="dur-pill-btn${state.isMonthsOpen ? ' open' : ''}" id="durationTrigger" aria-label="${getDurationLabel(state.selectedMonths)}"><span id="durationBtnText">${state.selectedMonths}</span></button>
+                  <div class="sp-input-box">
+                    <input id="principalInput" class="amount-input" style="font-size:22px" type="text" inputmode="numeric" autocomplete="off" aria-label="مبلغ القرض (دينار)" placeholder="مثلاً: 10.000.000" value="${formattedInput}" />
+                  </div>
+                  <button type="button" class="sp-step-btn" id="clearBtn" aria-label="مسح المبلغ">${REFRESH_ICON}</button>
+                </div>
+                <div class="months-drawer${state.isMonthsOpen ? ' open' : ''}" id="monthsDrawer">${buildMonthsGridHTML(false)}</div>
+                <div class="ledger-divider"></div>
+                <div class="fader-inline-row">
+                  <div class="fader-inline-badge">المبلغ</div>
+                  <input type="range" min="1" max="50" step="1" value="10" class="fader-slider" id="principalSlider" aria-label="المبلغ" />
+                </div>
+                <div class="fader-inline-row">
+                  <div class="fader-inline-badge">المدة</div>
+                  <input type="range" min="12" max="40" step="1" value="${state.selectedMonths}" class="fader-slider" id="durationSlider" aria-label="المدة" />
+                </div>
+              </section>
+              <button type="button" class="share-btn" id="shareBtn" aria-label="مشاركة ملخص القرض">${SHARE_ICON}</button>
+            </div>
+          `;
+        } else if (d === 1) {
+          appRoot.innerHTML = `
+            <div class="col col-a">
+              <section class="geo-hero">
+                <div class="geo-info">
+                  <div class="geo-top-row">
+                    <span class="geo-dur-pill" id="cardDurationValue">${getDurationLabel(state.selectedMonths)}</span>
+                    <span class="geo-net" id="principalSummaryValue">—</span>
+                  </div>
+                  <div style="height:1px;background:rgba(255,255,255,0.16)"></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                    <span style="font-size:10.5px;line-height:1.25;font-weight:600;opacity:0.8">التدريب ودراسة الجدوى</span>
+                    <span id="heroDeductionsValue" style="direction:ltr;text-align:left;font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#F5B041;white-space:nowrap">—</span>
+                  </div>
+                </div>
+                <div class="geo-orb">
+                  <svg viewBox="0 0 122 122"><circle cx="61" cy="61" r="52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="9"/><circle id="gaugeArc" cx="61" cy="61" r="52" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" style="transition:stroke-dashoffset 0.48s ease"/></svg>
+                  <div class="geo-orb-center"></div>
+                </div>
+              </section>
+              <section class="geo-stat-grid">
+                <div class="geo-stat-tile" style="border-radius:20px;min-height:84px;padding:16px 14px;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+                  <span style="font-size:12.5px;font-weight:600;color:var(--muted-ink)">المبلغ المستلم</span>
+                  <span id="netAmountValue" style="direction:ltr;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)">—</span>
+                </div>
+                <div class="geo-stat-tile" style="border-radius:20px;min-height:84px;padding:16px 14px;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+                  <span style="font-size:12.5px;font-weight:600;color:var(--muted-ink)">المبلغ المعاد</span>
+                  <span id="totalRepaymentValue" style="direction:ltr;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)">—</span>
+                </div>
+              </section>
+              <section class="geo-stat-tile" style="border-radius:20px;min-height:88px;padding:16px;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+                <span style="font-size:13.5px;font-weight:700;color:var(--muted-ink)">الدفعة الشهرية</span>
+                <span id="monthlyTotalValue" style="direction:ltr;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)">—</span>
+              </section>
+            </div>
+            <div class="col col-b">
+              <section class="sp-dock" style="border-radius:24px">
+                <div class="sp-input-row">
+                  <button type="button" class="geo-circle-btn picker${state.isMonthsOpen ? ' open' : ''}" id="durationTrigger" aria-label="${getDurationLabel(state.selectedMonths)}"><span id="durationBtnText">${state.selectedMonths}</span></button>
+                  <div class="sp-input-box" style="height:52px;border-radius:16px">
+                    <input id="principalInput" class="amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً: 10.000.000" value="${formattedInput}" />
+                  </div>
+                  <button type="button" class="geo-circle-btn" id="clearBtn" aria-label="مسح المبلغ">${REFRESH_ICON}</button>
+                </div>
+                <div class="months-drawer${state.isMonthsOpen ? ' open' : ''}" id="monthsDrawer">${buildMonthsGridHTML(true)}</div>
+                <div class="geo-slider-row"><span class="geo-slider-badge">المبلغ</span><input type="range" min="1" max="50" step="1" value="10" class="round-slider" id="principalSlider" style="flex:1;min-width:0" aria-label="المبلغ" /></div>
+                <div class="geo-slider-row"><span class="geo-slider-badge">المدة</span><input type="range" min="12" max="40" step="1" value="${state.selectedMonths}" class="round-slider" id="durationSlider" style="flex:1;min-width:0" aria-label="المدة" /></div>
+              </section>
+              <button type="button" class="share-btn" id="shareBtn" aria-label="مشاركة ملخص القرض" style="position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:1040px;margin:0 auto;justify-content:center;z-index:10">${SHARE_ICON}</button>
+            </div>
+          `;
+        } else if (d === 2) {
+          appRoot.innerHTML = `
+            <div class="col col-a">
+              <section class="rad-hero">
+                <div class="rad-gauge-wrap">
+                  <svg viewBox="0 0 236 236">
+                    <circle cx="118" cy="118" r="98" fill="none" stroke="var(--card-border)" stroke-opacity="0.45" stroke-width="15" stroke-linecap="round" stroke-dasharray="461.8 615.75" transform="rotate(135 118 118)"/>
+                    <circle id="radNetArc" cx="118" cy="118" r="98" fill="none" stroke="var(--brand)" stroke-width="15" stroke-linecap="round" stroke-dasharray="0 615.75" transform="rotate(135 118 118)" style="transition:stroke-dasharray 0.5s ease"/>
+                    <circle cx="118" cy="118" r="78" fill="none" stroke="var(--card-border)" stroke-opacity="0.3" stroke-width="7" stroke-linecap="round" stroke-dasharray="367.5 490.1" transform="rotate(135 118 118)"/>
+                    <circle id="radCostArc" cx="118" cy="118" r="78" fill="none" stroke="var(--alloc-ded)" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 490.1" transform="rotate(135 118 118)" style="transition:stroke-dasharray 0.5s ease"/>
+                  </svg>
+                  <div class="rad-core">
+                    <span class="ticket-micro">مبلغ القرض</span>
+                    <span class="rad-monthly" id="principalSummaryValue">—</span>
+                    <button type="button" class="rad-dur-pill" id="cardDurationValue" onclick="document.getElementById('durationTrigger')?.click()">${getDurationLabel(state.selectedMonths)}</button>
+                  </div>
+                </div>
+              </section>
+              <section class="insight-grid">
+                <div class="insight-tile"><span class="ticket-micro">المبلغ المستلم</span><span class="ledger-val" style="color:var(--brand)" id="netAmountValue">—</span></div>
+                <div class="insight-tile"><span class="ticket-micro">التدريب ودراسة الجدوى</span><span class="ledger-val ded" id="deductionsValue">—</span></div>
+                <div class="insight-tile"><span class="ticket-micro">المبلغ المعاد</span><span class="ledger-val" id="totalRepaymentValue">—</span></div>
+                <div class="insight-tile"><span class="ticket-micro">الدفعة الشهرية</span><span class="ledger-val" id="monthlyTotalValue">—</span></div>
+              </section>
+            </div>
+            <div class="col col-b">
+              <section class="rad-capsule">
+                <div class="sp-input-row">
+                  <button type="button" class="geo-circle-btn picker${state.isMonthsOpen ? ' open' : ''}" id="durationTrigger" aria-label="${getDurationLabel(state.selectedMonths)}" style="background:var(--soft-container);color:var(--on-soft-container);min-width:90px;height:64px;font-size:22px;border-radius:20px"><span id="durationBtnText">${state.selectedMonths}</span></button>
+                  <div class="sp-input-box" style="height:64px;border-radius:20px;padding:0 18px">
+                    <input id="principalInput" class="amount-input" style="font-size:22px" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً: 10.000.000" value="${formattedInput}" />
+                  </div>
+                  <button type="button" class="geo-circle-btn" style="background:var(--soft-container);color:var(--on-soft-container);width:64px;height:64px;border-radius:20px" id="clearBtn" aria-label="مسح المبلغ">${REFRESH_ICON}</button>
+                </div>
+                <div class="months-drawer${state.isMonthsOpen ? ' open' : ''}" id="monthsDrawer">${buildMonthsGridHTML(true)}</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div class="fader-head"><span class="fader-label" style="color:var(--label-ink);font-size:15px;font-weight:800">المبلغ</span></div>
+                  <input type="range" min="1" max="50" step="1" value="10" class="round-slider" id="principalSlider" />
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div class="fader-head"><span class="fader-label" style="color:var(--label-ink);font-size:15px;font-weight:800">المدة</span></div>
+                  <input type="range" min="12" max="40" step="1" value="${state.selectedMonths}" class="round-slider" id="durationSlider" />
+                </div>
+              </section>
+              <button type="button" class="share-btn" id="shareBtn" aria-label="مشاركة ملخص القرض" style="position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:1040px;margin:0 auto;border-radius:999px;justify-content:center;z-index:10">${SHARE_ICON}</button>
+            </div>
+          `;
+        } else if (d === 3) {
+          appRoot.innerHTML = `
+            <div class="col col-a">
+              <section class="gd-hero">
+                <h2 class="gd-title">تفاصيل القرض</h2>
+                <div class="gd-top-box">
+                  <span class="gd-dur-pill" id="cardDurationValue">${getDurationLabel(state.selectedMonths)}</span>
+                  <span class="gd-principal" id="principalSummaryValue">—</span>
+                </div>
+                <div class="gd-rows-box">
+                  <div class="gd-row"><span class="gd-lbl">التدريب ودراسة الجدوى</span><span class="gd-val ded" id="deductionsValue">—</span></div>
+                  <div class="gd-row"><span class="gd-lbl em">المبلغ المستلم</span><span class="gd-val em" id="netAmountValue">—</span></div>
+                  <div class="gd-row"><span class="gd-lbl">المبلغ المعاد</span><span class="gd-val" id="totalRepaymentValue">—</span></div>
+                  <div class="gd-row"><span class="gd-lbl em">الدفعة الشهرية</span><span class="gd-val em" id="monthlyTotalValue">—</span></div>
+                </div>
+              </section>
+            </div>
+            <div class="col col-b">
+              <section class="gd-panel">
+                <div class="gd-input-row">
+                  <button type="button" class="gd-dur-btn${state.isMonthsOpen ? ' open' : ''}" id="durationTrigger" aria-label="${getDurationLabel(state.selectedMonths)}"><span id="durationBtnText">${state.selectedMonths}</span></button>
+                  <div class="gd-input-box">
+                    <input id="principalInput" class="amount-input" type="text" inputmode="numeric" autocomplete="off" aria-label="مبلغ القرض (دينار)" placeholder="مثلاً: 10.000.000" value="${formattedInput}" />
+                  </div>
+                  <button type="button" class="gd-refresh-btn" id="clearBtn" aria-label="مسح المبلغ">${REFRESH_ICON}</button>
+                </div>
+                <div class="gd-slider-row">
+                  <span class="gd-badge">المبلغ</span>
+                  <div style="flex:1"><input type="range" min="1" max="50" step="1" value="10" class="round-slider" id="principalSlider" aria-label="المبلغ" /></div>
+                </div>
+                <div class="gd-slider-row">
+                  <span class="gd-badge">المدة</span>
+                  <div style="flex:1"><input type="range" min="12" max="40" step="1" value="${state.selectedMonths}" class="round-slider" id="durationSlider" aria-label="المدة" /></div>
+                </div>
+                <div class="months-drawer${state.isMonthsOpen ? ' open' : ''}" id="monthsDrawer">${buildMonthsGridHTML(false)}</div>
+              </section>
+              <button type="button" class="share-btn" id="shareBtn" aria-label="مشاركة ملخص القرض" style="position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:1040px;margin:0 auto;border-radius:999px;background:var(--brand);justify-content:center;z-index:10">${SHARE_ICON}</button>
+            </div>
+          `;
+        } else {
+          const ledSegs = Array.from({ length: 32 }, () => '<span class="ch-led-seg"></span>').join('');
+          const rulerTicks = Array.from({ length: 41 }, (_, i) => `<i class="${i % 10 === 0 ? 'maj' : (i % 5 === 0 ? 'mid' : '')}"></i>`).join('');
+          const cadenceBars = Array.from({ length: 8 }, (_, i) => `<span style="height:${Math.round((0.34 + 0.66 * ((i + 1) / 8)) * 100)}%"></span>`).join('');
+          appRoot.innerHTML = `
+            <div class="col col-a">
+              <section class="ch-monolith">
+                <div class="ch-led-bar" id="chLedBar" aria-hidden="true">${ledSegs}</div>
+                <div class="ch-dual-row">
+                  <div class="ch-principal-col">
+                    <span class="ch-mono-lbl">مبلغ القرض</span>
+                    <div class="ch-principal-val" id="principalSummaryValue">—</div>
+                  </div>
+                  <div class="ch-vdiv" aria-hidden="true"></div>
+                  <div class="ch-dur-cap">
+                    <span class="ch-dur-num" id="chDurNum">${state.selectedMonths}</span>
+                    <span class="ch-dur-suf" id="chDurSuf">${state.selectedMonths >= 11 ? 'شهراً' : 'أشهر'}</span>
+                  </div>
+                </div>
+                <div class="ch-ruler-wrap" aria-hidden="true">
+                  <div class="ch-ruler-needle" id="chRulerNeedle" style="left:18%;opacity:0"></div>
+                  <div class="ch-ruler-ticks">${rulerTicks}</div>
+                </div>
+              </section>
+
+              <section class="ch-spotlight">
+                <div class="ch-spot-col">
+                  <span class="ch-spot-lbl">التدريب ودراسة الجدوى</span>
+                  <span class="ch-spot-val" id="deductionsValue">—</span>
+                </div>
+                <div class="ch-cadence-wrap" aria-hidden="true">
+                  <div class="ch-cadence-slot">
+                    <div class="ch-cadence" id="chCadence">${cadenceBars}</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="ch-ledger">
+                <div class="ch-net-row">
+                  <div class="ch-net-cell">
+                    <span class="ch-lbl-line">
+                      <span class="ch-dot net"></span>
+                      <span>المبلغ المستلم</span>
+                    </span>
+                    <span class="ch-net-val" id="netAmountValue">—</span>
+                  </div>
+                  <div aria-hidden="true"></div>
+                </div>
+                <div class="ch-split-row">
+                  <div class="ch-split-cell">
+                    <span class="ch-split-lbl"><span class="ch-dot sm fee"></span><span>المبلغ المعاد</span></span>
+                    <span class="ch-split-val" id="totalRepaymentValue">—</span>
+                  </div>
+                  <div class="ch-split-sep" aria-hidden="true"></div>
+                  <div class="ch-split-cell">
+                    <span class="ch-split-lbl"><span class="ch-dot sm net"></span><span>الدفعة الشهرية</span></span>
+                    <span class="ch-split-val monthly" id="monthlyTotalValue">—</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="col col-b">
+              <section class="ch-deck">
+                <div class="ch-input-row">
+                  <button type="button" class="ch-dur-btn${state.isMonthsOpen ? ' open' : ''}" id="durationTrigger" aria-label="${getDurationLabel(state.selectedMonths)}"><span id="durationBtnText">${state.selectedMonths}</span></button>
+                  <div class="ch-input-box">
+                    <input id="principalInput" class="amount-input" type="text" inputmode="numeric" autocomplete="off" aria-label="مبلغ القرض (دينار)" placeholder="مثلاً: 10.000.000" value="${formattedInput}" />
+                  </div>
+                  <button type="button" class="ch-reset-btn" id="clearBtn" aria-label="مسح المبلغ">${REFRESH_ICON}</button>
+                </div>
+                <div class="months-drawer${state.isMonthsOpen ? ' open' : ''}" id="monthsDrawer">${buildMonthsGridHTML(false)}</div>
+                <div class="ch-fader-tray">
+                  <span class="ch-fader-badge">المبلغ</span>
+                  <input type="range" min="1" max="50" step="1" value="10" class="ch-slider" id="principalSlider" aria-label="المبلغ" />
+                </div>
+                <div class="ch-fader-tray">
+                  <span class="ch-fader-badge dur">المدة</span>
+                  <input type="range" min="12" max="40" step="1" value="${state.selectedMonths}" class="ch-slider dur" id="durationSlider" aria-label="المدة" />
+                </div>
+              </section>
+              <button type="button" class="share-btn" id="shareBtn" aria-label="مشاركة ملخص القرض">${SHARE_ICON}</button>
+            </div>
+          `;
+        }
+
+        bindWorkspaceEvents();
+        updateResults();
+      }
+
+      function bindWorkspaceEvents() {
+        const principalInput = document.getElementById('principalInput');
+        const clearBtn = document.getElementById('clearBtn');
+        const principalSlider = document.getElementById('principalSlider');
+        const durationSlider = document.getElementById('durationSlider');
+        const durationTrigger = document.getElementById('durationTrigger');
+        const monthsDrawer = document.getElementById('monthsDrawer');
+        const shareBtn = document.getElementById('shareBtn');
+        const stepMinusBtn = document.getElementById('stepMinusBtn');
+        const stepPlusBtn = document.getElementById('stepPlusBtn');
+
+        principalInput.addEventListener('input', () => {
+          const raw = principalInput.value;
+          const selEnd = principalInput.selectionEnd ?? raw.length;
+          const digitsBefore = extractPrincipalDigits(raw.slice(0, selEnd)).length;
+          const digits = extractPrincipalDigits(raw);
+          state.principalDigits = digits;
+          state.isZeroed = false;
+          const formatted = formatDottedInteger(digits);
+          principalInput.value = formatted;
+          let pos = 0, seen = 0;
+          while (pos < formatted.length && seen < digitsBefore) {
+            if (formatted[pos] !== '.') seen++;
+            pos++;
+          }
+          principalInput.setSelectionRange(pos, pos);
+          updateResults();
+        });
+
+        clearBtn.addEventListener('click', () => {
+          state.principalDigits = '';
+          state.isZeroed = false;
+          principalInput.value = '';
+          updateResults();
+          principalInput.focus();
+        });
+
+        const stepMillions = (delta) => {
+          const curr = Math.min(50, Math.max(1, Math.round((Number(state.principalDigits) || 1000000) / 1000000)));
+          const next = Math.min(50, Math.max(1, curr + delta));
+          const nextDigits = String(next) + '000000';
+          if (state.principalDigits !== nextDigits || state.isZeroed) {
+            triggerTick();
+            state.principalDigits = nextDigits;
+            state.isZeroed = false;
+            principalInput.value = formatDottedInteger(nextDigits);
+            updateResults();
+          }
+        };
+        if (stepMinusBtn) stepMinusBtn.addEventListener('click', () => stepMillions(-1));
+        if (stepPlusBtn) stepPlusBtn.addEventListener('click', () => stepMillions(1));
+
+        document.querySelectorAll('[data-million]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextDigits = btn.dataset.million + '000000';
+            if (state.principalDigits !== nextDigits || state.isZeroed) {
+              triggerTick();
+              state.principalDigits = nextDigits;
+              state.isZeroed = false;
+              principalInput.value = formatDottedInteger(nextDigits);
+              updateResults();
+            }
+          });
+        });
+
+        principalSlider.addEventListener('input', () => {
+          const nextDigits = String(Number(principalSlider.value)) + '000000';
+          if (state.principalDigits !== nextDigits || state.isZeroed) {
+            triggerTick();
+            state.principalDigits = nextDigits;
+            state.isZeroed = false;
+            principalInput.value = formatDottedInteger(nextDigits);
+            updateResults();
+          }
+        });
+
+        durationSlider.addEventListener('input', () => {
+          principalInput.blur();
+          const nextMonths = Number(durationSlider.value);
+          if (state.selectedMonths !== nextMonths || state.isZeroed) {
+            triggerTick();
+            state.selectedMonths = nextMonths;
+            state.isZeroed = false;
+            updateResults();
+          }
+        });
+
+        if (durationTrigger) {
+          durationTrigger.addEventListener('click', () => {
+            principalInput.blur();
+            state.isMonthsOpen = !state.isMonthsOpen;
+            durationTrigger.classList.toggle('open', state.isMonthsOpen);
+            monthsDrawer.classList.toggle('open', state.isMonthsOpen);
+          });
+        }
+
+        document.querySelectorAll('[data-qmonth]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const m = Number(btn.dataset.qmonth);
+            if (state.selectedMonths !== m || state.isZeroed) {
+              triggerTick();
+              state.selectedMonths = m;
+              state.isZeroed = false;
+              updateResults();
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-month]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            triggerTick();
+            state.selectedMonths = Number(btn.dataset.month);
+            state.isZeroed = false;
+            state.isMonthsOpen = false;
+            renderDesign();
+          });
+        });
+
+        shareBtn.addEventListener('click', async () => {
+          const principal = Number(state.principalDigits);
+          const calc = calculate(principal, state.selectedMonths);
+          if (!calc.isValid) return;
+          const summary = [
+            `مبلغ القرض: ${formatAmount(principal)}`,
+            `المدة: ${getDurationLabel(state.selectedMonths)}`,
+            `المبلغ المستلم: ${formatAmount(calc.netAmount)}`,
+            `المبلغ المعاد: ${formatAmount(calc.totalRepayment)}`,
+            `الدفعة الشهرية: ${formatAmount(calc.monthlyTotal)}`
+          ].join('\n');
+          if (navigator.share) {
+            try { await navigator.share({ title: 'ملخص القرض - LC', text: summary }); return; }
+            catch (err) { if (err && err.name === 'AbortError') return; }
+          }
+          try { await navigator.clipboard.writeText(summary); showToast('تم نسخ ملخص القرض'); }
+          catch (_) { showToast('تعذر النسخ التلقائي'); }
+        });
+      }
+
+      function updateSliderFill(el, forceEmpty = false) {
+        if (!el) return;
+        const pct = forceEmpty ? 0 : ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100;
+        if (state.designIndex === 4) {
+          const activeCol = el.id === 'durationSlider' ? 'var(--ch-copper)' : 'var(--brand)';
+          const trackCol = 'color-mix(in srgb, var(--ch-slot-border) 42%, transparent)';
+          el.style.setProperty('--slider-bg', `linear-gradient(to left, ${activeCol} ${pct}%, ${trackCol} ${pct}%)`);
+        } else {
+          el.style.setProperty('--slider-bg', `linear-gradient(to left, var(--brand) ${pct}%, var(--card-border) ${pct}%)`);
+        }
+      }
+
+      function resetToZero() {
+        if (!state.shakeToResetEnabled) return;
+        state.principalDigits = '';
+        state.selectedMonths = 0;
+        state.isMonthsOpen = false;
+        state.isZeroed = true;
+        triggerTick();
+        const pi = document.getElementById('principalInput');
+        if (pi) {
+          pi.value = '';
+          pi.blur();
+        }
+        const dt = document.getElementById('durationTrigger');
+        const md = document.getElementById('monthsDrawer');
+        if (dt) dt.classList.remove('open');
+        if (md) md.classList.remove('open');
+        updateResults();
+      }
+
+      function stepMonths(delta) {
+        if (!state.volumeDurationEnabled) return false;
+        const curr = state.selectedMonths;
+        const next = curr < MIN_MONTHS ? (delta > 0 ? MIN_MONTHS : curr) : Math.min(MAX_MONTHS, Math.max(MIN_MONTHS, curr + delta));
+        if (next === curr && !state.isZeroed) return false;
+        state.selectedMonths = next;
+        state.isZeroed = false;
+        triggerTick();
+        updateResults();
+        return true;
+      }
+
+      function updateResults() {
+        const principal = state.principalDigits ? Number(state.principalDigits) : 0;
+        const calc = calculate(principal, state.selectedMonths);
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const durLabel = getDurationLabel(state.selectedMonths);
+        const emptyVal = state.isZeroed ? '0' : '—';
+        const pi = document.getElementById('principalInput');
+        if (pi) pi.placeholder = state.isZeroed ? '0' : 'مثلاً: 10.000.000';
+
+        setTxt('cardDurationValue', durLabel);
+        setTxt('durationBtnText', String(state.selectedMonths));
+        const durTrigger = document.getElementById('durationTrigger');
+        if (durTrigger) durTrigger.setAttribute('aria-label', durLabel);
+
+        const shareBtn = document.getElementById('shareBtn');
+        if (shareBtn) shareBtn.disabled = !calc.isValid;
+
+        if (calc.isValid) {
+          const totalVol = Math.max(1, calc.netAmount + calc.totalDeductions + calc.totalFee);
+          const netFrac = Math.min(0.99, Math.max(0.05, calc.netAmount / totalVol));
+          const dedFrac = Math.min(0.5, Math.max(0, calc.totalDeductions / totalVol));
+          const feeFrac = Math.min(0.5, Math.max(0, calc.totalFee / totalVol));
+          const netPct = Math.round(netFrac * 100);
+          const dedPct = Math.round(dedFrac * 100);
+          const feePct = Math.max(0, 100 - netPct - dedPct);
+
+          setTxt('principalSummaryValue', formatAmount(principal));
+          setTxt('netAmountValue', formatAmount(calc.netAmount));
+          setTxt('monthlyTotalValue', formatAmount(calc.monthlyTotal));
+          setTxt('totalRepaymentValue', formatAmount(calc.totalRepayment));
+          setTxt('deductionsValue', formatAmount(calc.totalDeductions));
+          setTxt('heroDeductionsValue', formatAmount(calc.totalDeductions));
+          setTxt('secretProfitValue', formatAmount(calc.totalDeductions + calc.totalFee));
+
+          // Smart Pass Allocation Bar
+          const sN = document.getElementById('segNet'), sD = document.getElementById('segDed'), sF = document.getElementById('segFee');
+          if (sN && sD && sF) {
+            sN.style.width = `${netFrac * 100}%`;
+            sD.style.width = `${dedFrac * 100}%`;
+            sF.style.width = `${feeFrac * 100}%`;
+            setTxt('legNet', `الصافي ${netPct}%`);
+            setTxt('legDed', `الاستقطاع ${dedPct}%`);
+            setTxt('legFee', `العمولة ${feePct}%`);
+          }
+          // GeoPulse orb
+          setTxt('netPillLabel', `المبلغ المستلم • ${netPct}%`);
+          const gArc = document.getElementById('gaugeArc');
+          if (gArc) gArc.style.strokeDashoffset = String(326.73 * (1 - netFrac));
+          // Radial arcs
+          const rNet = document.getElementById('radNetArc'), rCost = document.getElementById('radCostArc');
+          if (rNet && rCost) {
+            rNet.style.strokeDasharray = `${461.8 * netFrac} 615.75`;
+            rCost.style.strokeDasharray = `${Math.min(367.5, 367.5 * ((calc.totalDeductions + calc.totalFee) / totalVol) * 2.2)} 490.1`;
+            setTxt('radNetPct', `المبلغ المستلم ${netPct}%`);
+            setTxt('radCostPct', `استقطاع ${100 - netPct}%`);
+          }
+          // Chrono telemetry instruments
+          const chLedBar = document.getElementById('chLedBar');
+          if (chLedBar) {
+            const totalSegs = 32;
+            const netRatio = Math.min(1, Math.max(0, calc.netAmount / Math.max(1, calc.totalRepayment)));
+            const dedRatio = Math.min(1 - netRatio, Math.max(0, calc.totalDeductions / Math.max(1, calc.totalRepayment)));
+            const netCnt = Math.round(netRatio * totalSegs);
+            const dedCnt = Math.round(dedRatio * totalSegs);
+            Array.from(chLedBar.children).forEach((seg, i) => {
+              seg.className = 'ch-led-seg' + (i < netCnt ? ' net' : (i < netCnt + dedCnt ? ' ded' : ' fee'));
+            });
+          }
+          const chNeedle = document.getElementById('chRulerNeedle');
+          if (chNeedle) {
+            const frac = Math.min(1, Math.max(0, (principal - 1000000) / 49000000));
+            chNeedle.style.left = `calc(4px + ${frac * 100}% - ${frac * 8}px)`;
+            chNeedle.style.opacity = '1';
+          }
+        } else {
+          setTxt('principalSummaryValue', principal > 0 ? formatAmount(principal) : emptyVal);
+          ['netAmountValue','monthlyTotalValue','totalRepaymentValue','deductionsValue','heroDeductionsValue'].forEach((id) => setTxt(id, emptyVal));
+          setTxt('secretProfitValue', '0');
+          setTxt('netPillLabel', 'المبلغ المستلم • 0%');
+          setTxt('legNet', 'الصافي 0%'); setTxt('legDed', 'الاستقطاع 0%'); setTxt('legFee', 'العمولة 0%');
+          const gArc = document.getElementById('gaugeArc');
+          if (gArc) gArc.style.strokeDashoffset = '326.73';
+          const rNet = document.getElementById('radNetArc'), rCost = document.getElementById('radCostArc');
+          if (rNet && rCost) {
+            rNet.style.strokeDasharray = '0 615.75';
+            rCost.style.strokeDasharray = '0 490.1';
+          }
+          const chLedBar = document.getElementById('chLedBar');
+          if (chLedBar) Array.from(chLedBar.children).forEach((seg) => { seg.className = 'ch-led-seg'; });
+          const chNeedle = document.getElementById('chRulerNeedle');
+          if (chNeedle) chNeedle.style.opacity = '0';
+        }
+        setTxt('chDurNum', String(state.selectedMonths));
+        setTxt('chDurSuf', state.selectedMonths >= 11 ? 'شهراً' : 'أشهر');
+        const chCadence = document.getElementById('chCadence');
+        if (chCadence) {
+          if (state.selectedMonths <= 0) {
+            Array.from(chCadence.children).forEach((bar) => bar.classList.remove('on'));
+          } else {
+            const norm = Math.min(1, Math.max(0, (state.selectedMonths - 12) / 28));
+            const onCount = Math.min(8, Math.max(1, 1 + Math.round(norm * 7)));
+            Array.from(chCadence.children).forEach((bar, i) => bar.classList.toggle('on', i < onCount));
+          }
+        }
+
+        const clampedM = Math.min(50, Math.max(1, Math.round((principal || 1000000) / 1000000)));
+        const clampedMonths = Math.min(MAX_MONTHS, Math.max(MIN_MONTHS, state.selectedMonths || MIN_MONTHS));
+        const pSlider = document.getElementById('principalSlider');
+        const dSlider = document.getElementById('durationSlider');
+        if (pSlider) { pSlider.value = String(clampedM); updateSliderFill(pSlider, state.isZeroed); }
+        if (dSlider) { dSlider.value = String(clampedMonths); updateSliderFill(dSlider, state.selectedMonths <= 0); }
+        setTxt('amountChip', `${clampedM} M`);
+        setTxt('durationChip', state.designIndex === 0 ? `${(state.selectedMonths / 12).toFixed(1)} سنة` : durLabel);
+
+        document.querySelectorAll('[data-million]').forEach((b) => b.classList.toggle('active', state.principalDigits === b.dataset.million + '000000'));
+        document.querySelectorAll('[data-qmonth]').forEach((b) => b.classList.toggle('selected', Number(b.dataset.qmonth) === state.selectedMonths));
+        document.querySelectorAll('[data-month]').forEach((b) => b.classList.toggle('selected', Number(b.dataset.month) === state.selectedMonths));
+      }
+
+      function miniPreviewSVG(idx, p) {
+        if (idx === 0) return `<svg width="42" height="34" viewBox="0 0 42 34"><rect width="42" height="17" fill="${p.deep}"/><rect y="17" width="42" height="17" fill="transparent"/><rect x="5" y="23" width="19" height="4" rx="2" fill="${p.main}"/><rect x="26" y="23" width="6" height="4" rx="2" fill="#B87D4B"/><rect x="34" y="23" width="4" height="4" rx="2" fill="${p.accent}"/></svg>`;
+        if (idx === 1) return `<svg width="42" height="34" viewBox="0 0 42 34"><rect width="42" height="34" fill="${p.deep}"/><rect x="4" y="12" width="13" height="3" rx="1.5" fill="#FFF"/><rect x="4" y="18" width="9" height="2.5" rx="1" fill="${p.accent}"/><circle cx="30" cy="17" r="7" fill="none" stroke="#FFF" stroke-width="2"/></svg>`;
+        if (idx === 2) return `<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="10" fill="none" stroke="${p.accent}" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" stroke-dasharray="47 63" transform="rotate(135 15 15)"/><circle cx="15" cy="15" r="10" fill="none" stroke="${p.deep}" stroke-width="3" stroke-linecap="round" stroke-dasharray="35 63" transform="rotate(135 15 15)"/></svg>`;
+        if (idx === 4) return `<svg width="42" height="34" viewBox="0 0 42 34"><rect width="42" height="34" fill="#ECEFF3"/><rect x="3" y="3" width="36" height="13" rx="3.5" fill="#121720"/><rect x="6" y="6" width="16" height="2" rx="1" fill="${p.accent}"/><rect x="23" y="6" width="7" height="2" rx="1" fill="#E59546"/><rect x="31" y="6" width="5" height="2" rx="1" fill="#6B7B90"/><rect x="6" y="10.5" width="15" height="3" rx="1" fill="#FFF"/><rect x="28" y="10" width="8" height="4" rx="1.5" fill="none" stroke="${p.accent}" stroke-width="0.9"/><rect x="3" y="18" width="36" height="5.5" rx="2" fill="${p.main}"/><rect x="3" y="25.5" width="36" height="5.5" rx="2" fill="#FFFFFF"/><rect x="6" y="27.5" width="13" height="1.8" rx="0.9" fill="#E59546"/><rect x="23" y="27.5" width="13" height="1.8" rx="0.9" fill="${p.main}"/></svg>`;
+        return `<svg width="42" height="34" viewBox="0 0 42 34"><defs><linearGradient id="gd_${p.index}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${p.deep}"/><stop offset="100%" stop-color="${p.main}"/></linearGradient></defs><rect width="42" height="34" fill="url(#gd_${p.index})"/><rect x="4" y="4" width="34" height="8" rx="3" fill="rgba(255,255,255,0.24)"/><rect x="4" y="15" width="34" height="15" rx="3" fill="rgba(255,255,255,0.14)"/><rect x="7" y="18" width="28" height="2" rx="1" fill="rgba(255,255,255,0.75)"/><rect x="7" y="22" width="22" height="2" rx="1" fill="rgba(255,255,255,0.65)"/><rect x="7" y="26" width="18" height="2" rx="1" fill="rgba(255,255,255,0.82)"/></svg>`;
+      }
+
+      function renderSettingsUI() {
+        const activeP = PALETTES[state.colorIndex];
+        designGrid.innerHTML = '';
+        DESIGNS.forEach((d) => {
+          const isSel = d.index === state.designIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'design-option' + (isSel ? ' selected' : '');
+          btn.innerHTML = `<span class="design-mini">${miniPreviewSVG(d.index, activeP)}</span><span class="design-option-info"><span>${d.name}</span>${isSel ? '<span class="design-active-badge">مفعّل</span>' : ''}</span>`;
+          btn.addEventListener('click', () => {
+            state.designIndex = d.index;
+            state.colorIndex = d.defaultColor;
+            localStorage.setItem('loc_design_index', String(d.index));
+            localStorage.setItem('loc_design_schema', '2');
+            localStorage.setItem('loc_color_index', String(d.defaultColor));
+            localStorage.setItem('loc_color_schema', '2');
+            applyTheme();
+            renderDesign();
+          });
+          designGrid.appendChild(btn);
+        });
+
+        paletteGrid.innerHTML = '';
+        PALETTES.forEach((p) => {
+          const isSel = p.index === state.colorIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'palette-option' + (isSel ? ' selected' : '');
+          btn.innerHTML = `
+            <span class="mini-swatch" style="background:linear-gradient(135deg, ${p.deep}, ${p.main})">
+              <span style="width:12px;height:3px;border-radius:2px;background:#FFF"></span>
+              <span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #FFF;display:flex;align-items:center;justify-content:center;font-size:9px;color:#FFF">${isSel ? '✓' : ''}</span>
+            </span>
+            <span>${p.name}</span>`;
+          btn.addEventListener('click', () => {
+            state.colorIndex = p.index;
+            localStorage.setItem('loc_color_index', String(p.index));
+            localStorage.setItem('loc_color_schema', '2');
+            applyTheme();
+          });
+          paletteGrid.appendChild(btn);
+        });
+        lightModeBtn.classList.toggle('selected', !state.isDarkMode);
+        darkModeBtn.classList.toggle('selected', state.isDarkMode);
+        if (shakeResetToggle) {
+          shakeResetToggle.classList.toggle('on', state.shakeToResetEnabled);
+          shakeResetToggle.setAttribute('aria-checked', String(state.shakeToResetEnabled));
+        }
+        if (volumeDurationToggle) {
+          volumeDurationToggle.classList.toggle('on', state.volumeDurationEnabled);
+          volumeDurationToggle.setAttribute('aria-checked', String(state.volumeDurationEnabled));
+        }
+      }
+
+      closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+      saveSettingsBtn.addEventListener('click', () => {
+        localStorage.setItem('loc_color_index', String(state.colorIndex));
+        localStorage.setItem('loc_dark_mode', String(state.isDarkMode));
+        localStorage.setItem('loc_design_index', String(state.designIndex));
+        localStorage.setItem('loc_design_schema', '2');
+        localStorage.setItem('loc_shake_reset', String(state.shakeToResetEnabled));
+        localStorage.setItem('loc_volume_duration', String(state.volumeDurationEnabled));
+        settingsModal.classList.remove('open');
+      });
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+      lightModeBtn.addEventListener('click', () => { state.isDarkMode = false; localStorage.setItem('loc_dark_mode', 'false'); applyTheme(); });
+      darkModeBtn.addEventListener('click', () => { state.isDarkMode = true; localStorage.setItem('loc_dark_mode', 'true'); applyTheme(); });
+      if (shakeResetToggle) {
+        shakeResetToggle.addEventListener('click', () => {
+          state.shakeToResetEnabled = !state.shakeToResetEnabled;
+          localStorage.setItem('loc_shake_reset', String(state.shakeToResetEnabled));
+          applyTheme();
+        });
+      }
+      if (volumeDurationToggle) {
+        volumeDurationToggle.addEventListener('click', () => {
+          state.volumeDurationEnabled = !state.volumeDurationEnabled;
+          localStorage.setItem('loc_volume_duration', String(state.volumeDurationEnabled));
+          applyTheme();
+        });
+      }
+
+      const calcModal = document.getElementById('calcModal');
+      const closeCalcBtn = document.getElementById('closeCalcBtn');
+      const calcExprEl = document.getElementById('calcExpr');
+      const calcReadoutEl = document.getElementById('calcReadout');
+      const calcKeypad = document.getElementById('calcKeypad');
+      let calcInput = '0', calcStored = null, calcOp = null, calcExpr = '', calcResetNext = false, calcErr = false;
+
+      function fmtCalcNum(raw) {
+        if (!raw) return '0';
+        const neg = raw.startsWith('-');
+        const uns = neg ? raw.slice(1) : raw;
+        const [ip, fp] = uns.split('.');
+        const fi = /^\d+$/.test(ip) ? Number(ip).toLocaleString('en-US') : ip;
+        return (neg ? '-' : '') + fi + (fp !== undefined ? '.' + fp : '');
+      }
+      function renderCalcUI() {
+        calcExprEl.textContent = calcExpr;
+        calcReadoutEl.textContent = calcErr ? 'خطأ' : fmtCalcNum(calcInput);
+        calcReadoutEl.classList.toggle('error', calcErr);
+        document.querySelectorAll('[data-calc-op]').forEach((b) => {
+          b.classList.toggle('active', calcOp === b.dataset.calcOp && calcResetNext);
+        });
+      }
+      function evalCalc(a, op, b) {
+        const x = Number(a), y = Number(b);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+        let res = y;
+        if (op === '+') res = x + y;
+        else if (op === '-') res = x - y;
+        else if (op === '×') res = x * y;
+        else if (op === '÷') { if (y === 0) return null; res = x / y; }
+        return String(Number(res.toPrecision(12)));
+      }
+      calcKeypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.calc === 'clear') {
+          calcInput = '0'; calcStored = null; calcOp = null; calcExpr = ''; calcResetNext = false; calcErr = false;
+        } else if (btn.dataset.calc === 'back') {
+          if (calcErr || calcResetNext) { calcInput = '0'; calcResetNext = false; calcErr = false; }
+          else calcInput = calcInput.length <= 1 ? '0' : calcInput.slice(0, -1);
+        } else if (btn.dataset.calc === 'dot') {
+          if (calcErr) { calcInput = '0.'; calcErr = false; calcResetNext = false; }
+          else if (calcResetNext) { calcInput = '0.'; calcResetNext = false; }
+          else if (!calcInput.includes('.')) calcInput += '.';
+        } else if (btn.dataset.calc === 'percent') {
+          if (!calcErr) {
+            const cur = Number(calcInput);
+            const v = calcStored !== null && (calcOp === '+' || calcOp === '-') ? (Number(calcStored) * cur) / 100 : cur / 100;
+            calcInput = String(Number(v.toPrecision(12)));
+            calcResetNext = true;
+          }
+        } else if (btn.dataset.calc === 'eq') {
+          if (!calcErr && calcStored !== null && calcOp) {
+            const out = evalCalc(calcStored, calcOp, calcInput);
+            if (out === null) { calcErr = true; calcStored = null; calcOp = null; calcExpr = ''; calcResetNext = true; }
+            else { calcExpr = `${fmtCalcNum(calcStored)} ${calcOp} ${fmtCalcNum(calcInput)} =`; calcInput = out; calcStored = null; calcOp = null; calcResetNext = true; }
+          }
+        } else if (btn.dataset.calcOp) {
+          if (calcErr) { calcInput = '0'; calcErr = false; }
+          if (calcStored !== null && calcOp && !calcResetNext) {
+            const out = evalCalc(calcStored, calcOp, calcInput);
+            if (out === null) { calcErr = true; calcStored = null; calcOp = null; calcExpr = ''; calcResetNext = true; renderCalcUI(); return; }
+            calcStored = out; calcInput = out;
+          } else { calcStored = calcInput; }
+          calcOp = btn.dataset.calcOp;
+          calcExpr = `${fmtCalcNum(calcStored)} ${calcOp}`;
+          calcResetNext = true;
+        } else if (btn.dataset.calcDigit) {
+          const d = btn.dataset.calcDigit;
+          if (calcErr) { calcInput = '0'; calcErr = false; calcStored = null; calcOp = null; calcExpr = ''; }
+          if (calcResetNext) { calcInput = (d === '0' || d === '00') ? '0' : d; calcResetNext = false; }
+          else if (calcInput === '0') calcInput = (d === '0' || d === '00') ? '0' : d;
+          else if ((calcInput + d).replace('.', '').length <= 14) calcInput += d;
+        }
+        renderCalcUI();
+      });
+      closeCalcBtn.addEventListener('click', () => calcModal.classList.remove('open'));
+      calcModal.addEventListener('click', (e) => { if (e.target === calcModal) calcModal.classList.remove('open'); });
+
+      let shakeCount = 0, lastShakeWindow = 0, lastShakePeak = 0, lastShakeTrigger = 0;
+      window.addEventListener('devicemotion', (e) => {
+        if (!state.shakeToResetEnabled || settingsModal.classList.contains('open') || calcModal.classList.contains('open')) return;
+        const acc = e.accelerationIncludingGravity;
+        if (!acc) return;
+        const gForce = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2) / 9.81;
+        if (gForce > 2.85) {
+          const now = Date.now();
+          if (now - lastShakePeak < 140) return;
+          lastShakePeak = now;
+          if (now - lastShakeWindow > 900) {
+            shakeCount = 0;
+            lastShakeWindow = now;
+          }
+          shakeCount++;
+          if (shakeCount >= 3 && now - lastShakeTrigger > 1400) {
+            lastShakeTrigger = now;
+            shakeCount = 0;
+            resetToZero();
+          }
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!state.volumeDurationEnabled || settingsModal.classList.contains('open') || calcModal.classList.contains('open')) return;
+        if (document.activeElement && document.activeElement.id === 'principalInput') return;
+        if (e.key === 'ArrowUp' || e.key === '+' || e.key === 'AudioVolumeUp') {
+          if (stepMonths(1)) e.preventDefault();
+        } else if (e.key === 'ArrowDown' || e.key === '-' || e.key === 'AudioVolumeDown') {
+          if (stepMonths(-1)) e.preventDefault();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!state.isSecretProfitOpen) return;
+        if (Date.now() < holdSuppressOutsideClickUntil) return;
+        const pill = document.getElementById('secretProfitPill');
+        const trigger = document.getElementById('lcSecretTrigger');
+        if (pill && pill.contains(e.target)) return;
+        if (trigger && trigger.contains(e.target)) return;
+        state.isSecretProfitOpen = false;
+        syncSecretProfitUI();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.isSecretProfitOpen) {
+          state.isSecretProfitOpen = false;
+          syncSecretProfitUI();
+        }
+      });
+
+      applyTheme();
+      renderDesign();
+
+      const lcSplash = document.getElementById('lcSplash');
+      if (lcSplash) {
+        requestAnimationFrame(() => lcSplash.classList.add('show-logo'));
+        setTimeout(() => lcSplash.classList.add('expanded'), 380);
+        setTimeout(() => {
+          lcSplash.classList.add('done');
+          setTimeout(() => lcSplash.remove(), 360);
+        }, 1500);
+      }
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

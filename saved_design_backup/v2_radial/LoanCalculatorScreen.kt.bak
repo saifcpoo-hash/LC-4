@@ -1,0 +1,1411 @@
+package com.example.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.rounded.AutoGraph
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.model.LoanCalculator
+import com.example.ui.components.SettingsDialog
+import com.example.ui.theme.AllocationDeductionDark
+import com.example.ui.theme.AllocationDeductionLight
+import com.example.ui.theme.LocalLcColors
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private const val MIN_SLIDER_MILLIONS = 1
+private const val MAX_SLIDER_MILLIONS = 50
+private val QUICK_DURATION_STEPS = listOf(12, 18, 24, 36, 40)
+
+private class DottedIntegerVisualTransformation : VisualTransformation {
+  override fun filter(text: AnnotatedString): TransformedText {
+    val digits = text.text
+    if (digits.isEmpty()) {
+      return TransformedText(AnnotatedString(""), OffsetMapping.Identity)
+    }
+    val formatted = LoanCalculator.formatDottedInteger(digits)
+    val origToTrans = IntArray(digits.length + 1)
+    val transToOrig = IntArray(formatted.length + 1)
+    var origIdx = 0
+    for (t in formatted.indices) {
+      transToOrig[t] = origIdx
+      if (formatted[t] != '.') {
+        origToTrans[origIdx] = t
+        origIdx++
+      }
+    }
+    origToTrans[digits.length] = formatted.length
+    transToOrig[formatted.length] = digits.length
+
+    val mapping =
+      object : OffsetMapping {
+        override fun originalToTransformed(offset: Int): Int {
+          return origToTrans[offset.coerceIn(0, digits.length)]
+        }
+
+        override fun transformedToOriginal(offset: Int): Int {
+          return transToOrig[offset.coerceIn(0, formatted.length)]
+        }
+      }
+    return TransformedText(AnnotatedString(formatted), mapping)
+  }
+}
+
+@Composable
+fun LoanCalculatorScreen(
+  uiState: LoanCalculatorUiState,
+  onPrincipalDigitsChanged: (String) -> Unit,
+  onClearPrincipal: () -> Unit,
+  onToggleMonthsPicker: () -> Unit,
+  onDismissMonthsPicker: () -> Unit,
+  onSelectMonths: (Int) -> Unit,
+  onOpenSettings: () -> Unit,
+  onCloseSettings: () -> Unit,
+  onSelectColor: (Int) -> Unit,
+  onSelectDarkMode: (Boolean) -> Unit,
+  onSaveSettings: () -> Unit,
+) {
+  val lcColors = LocalLcColors.current
+  val context = LocalContext.current
+  val focusManager = LocalFocusManager.current
+  val principalFocusRequester = remember { FocusRequester() }
+  val outsideInteractionSource = remember { MutableInteractionSource() }
+
+  val brandMain by animateColorAsState(targetValue = lcColors.brand, label = "auroraMain")
+  val brandAccent by animateColorAsState(targetValue = lcColors.brandAccent, label = "auroraAccent")
+  val brandDeep by animateColorAsState(targetValue = lcColors.brandDeep, label = "auroraDeep")
+
+  BackHandler(enabled = uiState.isMonthsPickerOpen) {
+    onDismissMonthsPicker()
+  }
+
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    Box(
+      modifier =
+        Modifier.fillMaxSize()
+          .background(MaterialTheme.colorScheme.background)
+          .drawBehind {
+            // Layered atmospheric aurora orbs for smart modern depth
+            drawCircle(
+              brush =
+                Brush.radialGradient(
+                  colors =
+                    listOf(
+                      brandMain.copy(alpha = if (lcColors.isDark) 0.30f else 0.16f),
+                      Color.Transparent,
+                    ),
+                  center = Offset(size.width * 0.5f, size.height * 0.14f),
+                  radius = size.width * 0.78f,
+                ),
+              center = Offset(size.width * 0.5f, size.height * 0.14f),
+              radius = size.width * 0.78f,
+            )
+            drawCircle(
+              brush =
+                Brush.radialGradient(
+                  colors =
+                    listOf(
+                      brandAccent.copy(alpha = if (lcColors.isDark) 0.22f else 0.14f),
+                      Color.Transparent,
+                    ),
+                  center = Offset(size.width * 0.08f, size.height * 0.42f),
+                  radius = size.width * 0.62f,
+                ),
+              center = Offset(size.width * 0.08f, size.height * 0.42f),
+              radius = size.width * 0.62f,
+            )
+            drawCircle(
+              brush =
+                Brush.radialGradient(
+                  colors =
+                    listOf(
+                      brandDeep.copy(alpha = if (lcColors.isDark) 0.24f else 0.08f),
+                      Color.Transparent,
+                    ),
+                  center = Offset(size.width * 0.92f, size.height * 0.85f),
+                  radius = size.width * 0.72f,
+                ),
+              center = Offset(size.width * 0.92f, size.height * 0.85f),
+              radius = size.width * 0.72f,
+            )
+          },
+    ) {
+      Scaffold(
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+          SmartTopIslandBar(onOpenSettings = onOpenSettings)
+        },
+      ) { innerPadding ->
+        BoxWithConstraints(
+          modifier =
+            Modifier.fillMaxSize()
+              .padding(innerPadding)
+              .clickable(
+                interactionSource = outsideInteractionSource,
+                indication = null,
+              ) {
+                if (uiState.isMonthsPickerOpen) {
+                  onDismissMonthsPicker()
+                }
+                focusManager.clearFocus()
+              },
+        ) {
+          val isExpanded = maxWidth >= 840.dp
+          val scrollState = rememberScrollState()
+
+          Column(
+            modifier =
+              Modifier.fillMaxSize()
+                .verticalScroll(scrollState)
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+          ) {
+            if (isExpanded) {
+              Row(
+                modifier = Modifier.widthIn(max = 1040.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Column(
+                  modifier = Modifier.weight(1f),
+                  verticalArrangement = Arrangement.spacedBy(14.dp),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                  SmartRadialGaugeHero(
+                    uiState = uiState,
+                    onToggleMonthsPicker = onToggleMonthsPicker,
+                  )
+                  SmartInsightCards(uiState = uiState)
+                }
+                Column(
+                  modifier = Modifier.weight(1f),
+                  verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                  SmartControlCapsule(
+                    uiState = uiState,
+                    focusRequester = principalFocusRequester,
+                    onPrincipalDigitsChanged = onPrincipalDigitsChanged,
+                    onClearPrincipal = {
+                      onClearPrincipal()
+                      principalFocusRequester.requestFocus()
+                    },
+                    onToggleMonthsPicker = onToggleMonthsPicker,
+                    onSelectMonths = onSelectMonths,
+                  )
+                  SmartSharePillButton(
+                    uiState = uiState,
+                    onShare = { summary -> shareLoanSummary(context, summary) },
+                  )
+                }
+              }
+            } else {
+              Column(
+                modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+              ) {
+                SmartRadialGaugeHero(
+                  uiState = uiState,
+                  onToggleMonthsPicker = onToggleMonthsPicker,
+                )
+                SmartControlCapsule(
+                  uiState = uiState,
+                  focusRequester = principalFocusRequester,
+                  onPrincipalDigitsChanged = onPrincipalDigitsChanged,
+                  onClearPrincipal = {
+                    onClearPrincipal()
+                    principalFocusRequester.requestFocus()
+                  },
+                  onToggleMonthsPicker = onToggleMonthsPicker,
+                  onSelectMonths = onSelectMonths,
+                )
+                SmartInsightCards(uiState = uiState)
+                SmartSharePillButton(
+                  uiState = uiState,
+                  onShare = { summary -> shareLoanSummary(context, summary) },
+                )
+              }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+          }
+        }
+      }
+
+      if (uiState.isSettingsOpen) {
+        SettingsDialog(
+          uiState = uiState,
+          onSelectColor = onSelectColor,
+          onSelectDarkMode = onSelectDarkMode,
+          onSave = onSaveSettings,
+          onDismiss = onCloseSettings,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun SmartTopIslandBar(onOpenSettings: () -> Unit) {
+  val lcColors = LocalLcColors.current
+  val settingsDescription = stringResource(R.string.settings_content_description)
+  val glassBg =
+    if (lcColors.isDark) MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+    else Color.White.copy(alpha = 0.76f)
+
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .windowInsetsPadding(WindowInsets.statusBars)
+        .padding(horizontal = 16.dp, vertical = 10.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Surface(
+      shape = RoundedCornerShape(100),
+      color = glassBg,
+      border = BorderStroke(1.dp, lcColors.cardBorder.copy(alpha = 0.85f)),
+      shadowElevation = 2.dp,
+    ) {
+      Row(
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Box(
+          modifier =
+            Modifier.size(9.dp)
+              .clip(CircleShape)
+              .background(
+                Brush.linearGradient(listOf(lcColors.brandDeep, lcColors.brandAccent)),
+              ),
+        )
+        Text(
+          text = stringResource(R.string.brand_title),
+          style = MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.4.sp,
+          ),
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+    }
+
+    Surface(
+      shape = CircleShape,
+      color = glassBg,
+      border = BorderStroke(1.dp, lcColors.cardBorder.copy(alpha = 0.85f)),
+      shadowElevation = 2.dp,
+    ) {
+      IconButton(
+        onClick = onOpenSettings,
+        modifier = Modifier.testTag("open_settings_button"),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Palette,
+          contentDescription = settingsDescription,
+          tint = lcColors.brand.takeIf { !lcColors.isDark } ?: lcColors.brandAccent,
+          modifier = Modifier.size(21.dp),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun SmartRadialGaugeHero(
+  uiState: LoanCalculatorUiState,
+  onToggleMonthsPicker: () -> Unit,
+) {
+  val lcColors = LocalLcColors.current
+  val calc = uiState.calculation
+  val dash = stringResource(R.string.dash_placeholder)
+  val dedColor = if (lcColors.isDark) AllocationDeductionDark else AllocationDeductionLight
+
+  val totalVolume =
+    if (calc.isValid) (calc.netAmount + calc.totalDeductions + calc.totalFee).coerceAtLeast(1.0)
+    else 1.0
+  val targetNetFraction =
+    if (calc.isValid) (calc.netAmount / totalVolume).toFloat().coerceIn(0.05f, 0.99f)
+    else 0.0f
+  val targetCostFraction =
+    if (calc.isValid) ((calc.totalDeductions + calc.totalFee) / totalVolume).toFloat().coerceIn(0f, 0.95f)
+    else 0.0f
+
+  val animatedNet by animateFloatAsState(
+    targetValue = targetNetFraction,
+    animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+    label = "netArc",
+  )
+  val animatedCost by animateFloatAsState(
+    targetValue = targetCostFraction,
+    animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+    label = "costArc",
+  )
+
+  val brandMain by animateColorAsState(targetValue = lcColors.brand, label = "ringMain")
+  val brandAccent by animateColorAsState(targetValue = lcColors.brandAccent, label = "ringAccent")
+  val brandDeep by animateColorAsState(targetValue = lcColors.brandDeep, label = "ringDeep")
+  val trackBg =
+    if (lcColors.isDark) Color.White.copy(alpha = 0.08f)
+    else lcColors.brandDeep.copy(alpha = 0.10f)
+  val glassCoreBg =
+    if (lcColors.isDark) MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+    else Color.White.copy(alpha = 0.86f)
+
+  val suffix =
+    if (uiState.selectedMonths >= 11) stringResource(R.string.month_singular_suffix)
+    else stringResource(R.string.month_plural_suffix)
+  val durationText = "${uiState.selectedMonths} $suffix"
+
+  val netPercent = if (calc.isValid) (targetNetFraction * 100f).roundToInt() else 0
+  val costPercent = if (calc.isValid) (100 - netPercent).coerceAtLeast(0) else 0
+
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Box(
+      modifier = Modifier.size(236.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      Canvas(modifier = Modifier.fillMaxSize()) {
+        val outerStroke = 15.dp.toPx()
+        val innerStroke = 7.dp.toPx()
+        val pad = outerStroke / 2f + 4.dp.toPx()
+        val arcSize = Size(size.width - pad * 2f, size.height - pad * 2f)
+        val topLeft = Offset(pad, pad)
+        val startAngle = 135f
+        val maxSweep = 270f
+
+        // Background track ring
+        drawArc(
+          color = trackBg,
+          startAngle = startAngle,
+          sweepAngle = maxSweep,
+          useCenter = false,
+          topLeft = topLeft,
+          size = arcSize,
+          style = Stroke(width = outerStroke, cap = StrokeCap.Round),
+        )
+
+        // Subtle inner secondary track
+        val innerPad = pad + 18.dp.toPx()
+        val innerSize = Size(size.width - innerPad * 2f, size.height - innerPad * 2f)
+        val innerTopLeft = Offset(innerPad, innerPad)
+        drawArc(
+          color = trackBg.copy(alpha = trackBg.alpha * 0.6f),
+          startAngle = startAngle,
+          sweepAngle = maxSweep,
+          useCenter = false,
+          topLeft = innerTopLeft,
+          size = innerSize,
+          style = Stroke(width = innerStroke, cap = StrokeCap.Round),
+        )
+
+        // Animated net ratio sweep
+        val netSweep = maxSweep * animatedNet
+        if (netSweep > 1f) {
+          drawArc(
+            brush = Brush.sweepGradient(listOf(brandDeep, brandMain, brandAccent, brandMain)),
+            startAngle = startAngle,
+            sweepAngle = netSweep,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = outerStroke, cap = StrokeCap.Round),
+          )
+
+          // Glowing tip indicator dot at end of arc
+          val tipRad = ((startAngle + netSweep) * PI / 180.0)
+          val cx = size.width / 2f + (arcSize.width / 2f) * cos(tipRad).toFloat()
+          val cy = size.height / 2f + (arcSize.height / 2f) * sin(tipRad).toFloat()
+          drawCircle(
+            color = Color.White,
+            radius = 4.5.dp.toPx(),
+            center = Offset(cx, cy),
+          )
+        }
+
+        // Animated inner deductions/fees arc
+        val costSweep = (maxSweep * animatedCost * 2.2f).coerceAtMost(maxSweep)
+        if (costSweep > 1f) {
+          drawArc(
+            color = dedColor,
+            startAngle = startAngle,
+            sweepAngle = costSweep,
+            useCenter = false,
+            topLeft = innerTopLeft,
+            size = innerSize,
+            style = Stroke(width = innerStroke, cap = StrokeCap.Round),
+          )
+        }
+      }
+
+      // Frosted center readout orb
+      Surface(
+        shape = CircleShape,
+        color = glassCoreBg,
+        border = BorderStroke(1.dp, lcColors.cardBorder.copy(alpha = 0.7f)),
+        shadowElevation = 6.dp,
+        modifier = Modifier.size(164.dp),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+        ) {
+          Text(
+            text = stringResource(R.string.monthly_total_label),
+            style = MaterialTheme.typography.labelSmall.copy(
+              fontWeight = FontWeight.Bold,
+              fontSize = 11.5.sp,
+            ),
+            color = lcColors.mutedInk,
+            maxLines = 1,
+          )
+          Spacer(modifier = Modifier.height(4.dp))
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+              text = if (calc.isValid) LoanCalculator.formatAmount(calc.monthlyTotal) else dash,
+              style =
+                MaterialTheme.typography.headlineMedium.copy(
+                  fontSize = 22.sp,
+                  fontWeight = FontWeight.ExtraBold,
+                  fontFeatureSettings = "tnum",
+                ),
+              color = MaterialTheme.colorScheme.onSurface,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.testTag("monthly_total_value"),
+            )
+          }
+          Spacer(modifier = Modifier.height(8.dp))
+          Surface(
+            onClick = onToggleMonthsPicker,
+            shape = RoundedCornerShape(100),
+            color = lcColors.softContainer,
+            border = BorderStroke(1.dp, lcColors.brand.copy(alpha = 0.25f)),
+            modifier = Modifier.minimumInteractiveComponentSize(),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.CalendarMonth,
+                contentDescription = null,
+                tint = lcColors.onSoftContainer,
+                modifier = Modifier.size(12.dp),
+              )
+              Text(
+                text = durationText,
+                style = MaterialTheme.typography.labelSmall.copy(
+                  fontWeight = FontWeight.Bold,
+                  fontFeatureSettings = "tnum",
+                ),
+                color = lcColors.onSoftContainer,
+                maxLines = 1,
+              )
+            }
+          }
+        }
+      }
+    }
+
+    // Floating ratio insight pills
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      SmartRatioPill(
+        dotColor = brandMain,
+        text = "${stringResource(R.string.net_amount_label)} $netPercent%",
+      )
+      SmartRatioPill(
+        dotColor = dedColor,
+        text = "${stringResource(R.string.training_rehab_deduction_label).substringBefore(" ")} $costPercent%",
+      )
+    }
+  }
+}
+
+@Composable
+private fun SmartRatioPill(
+  dotColor: Color,
+  text: String,
+) {
+  val lcColors = LocalLcColors.current
+  val glassBg =
+    if (lcColors.isDark) MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+    else Color.White.copy(alpha = 0.78f)
+  Surface(
+    shape = RoundedCornerShape(100),
+    color = glassBg,
+    border = BorderStroke(1.dp, lcColors.cardBorder.copy(alpha = 0.8f)),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Box(
+        modifier = Modifier.size(8.dp).clip(CircleShape).background(dotColor),
+      )
+      Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall.copy(
+          fontWeight = FontWeight.Bold,
+          fontFeatureSettings = "tnum",
+        ),
+        color = lcColors.labelInk,
+        maxLines = 1,
+      )
+    }
+  }
+}
+
+@Composable
+private fun SmartControlCapsule(
+  uiState: LoanCalculatorUiState,
+  focusRequester: FocusRequester,
+  onPrincipalDigitsChanged: (String) -> Unit,
+  onClearPrincipal: () -> Unit,
+  onToggleMonthsPicker: () -> Unit,
+  onSelectMonths: (Int) -> Unit,
+) {
+  val lcColors = LocalLcColors.current
+  val context = LocalContext.current
+  val hapticFeedback = LocalHapticFeedback.current
+  val focusManager = LocalFocusManager.current
+  val transformation = remember { DottedIntegerVisualTransformation() }
+  val loanAmountDescription = stringResource(R.string.loan_amount_label)
+  var isFocused by remember { mutableStateOf(false) }
+
+  val currentPrincipal = LoanCalculator.parsePrincipal(uiState.principalDigits)
+  val currentMillions =
+    (currentPrincipal / 1_000_000.0).roundToInt().coerceIn(MIN_SLIDER_MILLIONS, MAX_SLIDER_MILLIONS)
+
+  val suffix =
+    if (uiState.selectedMonths >= 11) stringResource(R.string.month_singular_suffix)
+    else stringResource(R.string.month_plural_suffix)
+  val durationText = "${uiState.selectedMonths} $suffix"
+
+  val glassBg =
+    if (lcColors.isDark) MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+    else Color.White.copy(alpha = 0.86f)
+  val inputBorder by animateColorAsState(
+    targetValue = if (isFocused) lcColors.brand else lcColors.fieldBorder,
+    label = "capsuleInputBorder",
+  )
+  val chevronRotation by animateFloatAsState(
+    targetValue = if (uiState.isMonthsPickerOpen) 180f else 0f,
+    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+    label = "capsuleChevron",
+  )
+
+  Surface(
+    shape = RoundedCornerShape(28.dp),
+    color = glassBg,
+    border = BorderStroke(1.dp, lcColors.cardBorder),
+    shadowElevation = 10.dp,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      // Top Pill Input Row + Reset + Expand Duration Grid
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Surface(
+          onClick = onClearPrincipal,
+          shape = CircleShape,
+          color = lcColors.softContainer,
+          border = BorderStroke(1.dp, lcColors.fieldBorder.copy(alpha = 0.6f)),
+          modifier = Modifier.size(52.dp).testTag("clear_principal_button"),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Rounded.Refresh,
+              contentDescription = stringResource(R.string.clear_amount_description),
+              tint = lcColors.onSoftContainer,
+              modifier = Modifier.size(21.dp),
+            )
+          }
+        }
+
+        Box(
+          modifier =
+            Modifier.weight(1f)
+              .height(52.dp)
+              .clip(RoundedCornerShape(100))
+              .background(lcColors.subtleSurface)
+              .border(if (isFocused) 2.dp else 1.dp, inputBorder, RoundedCornerShape(100))
+              .padding(horizontal = 16.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Box(
+              modifier = Modifier.fillMaxWidth(),
+              contentAlignment = Alignment.CenterEnd,
+            ) {
+              if (uiState.principalDigits.isEmpty()) {
+                Text(
+                  text = stringResource(R.string.loan_amount_placeholder),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = lcColors.mutedInk,
+                  textAlign = TextAlign.End,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              }
+              BasicTextField(
+                value = uiState.principalDigits,
+                onValueChange = onPrincipalDigitsChanged,
+                singleLine = true,
+                visualTransformation = transformation,
+                textStyle =
+                  MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.End,
+                    fontFeatureSettings = "tnum",
+                  ),
+                cursorBrush = SolidColor(lcColors.brand),
+                keyboardOptions =
+                  KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                  ),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { isFocused = it.isFocused }
+                    .semantics { contentDescription = loanAmountDescription }
+                    .testTag("principal_input"),
+              )
+            }
+          }
+        }
+
+        Surface(
+          onClick = onToggleMonthsPicker,
+          shape = CircleShape,
+          color = if (uiState.isMonthsPickerOpen) lcColors.brand else lcColors.subtleSurface,
+          border =
+            BorderStroke(
+              1.dp,
+              if (uiState.isMonthsPickerOpen) lcColors.brand else lcColors.fieldBorder,
+            ),
+          modifier = Modifier.size(52.dp).testTag("months_picker_button"),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Rounded.KeyboardArrowDown,
+              contentDescription = stringResource(R.string.months_grid_description),
+              tint = if (uiState.isMonthsPickerOpen) Color.White else lcColors.labelInk,
+              modifier = Modifier.size(23.dp).rotate(chevronRotation),
+            )
+          }
+        }
+      }
+
+      // Smart Quick-Jump Duration Capsule Strip
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(100))
+            .background(lcColors.subtleSurface)
+            .border(1.dp, lcColors.cardBorder, RoundedCornerShape(100))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        QUICK_DURATION_STEPS.forEach { month ->
+          val isActive = uiState.selectedMonths == month
+          Surface(
+            onClick = {
+              if (!isActive) {
+                performSliderTick(context, hapticFeedback)
+                onSelectMonths(month)
+              }
+            },
+            shape = RoundedCornerShape(100),
+            color = if (isActive) lcColors.brand else Color.Transparent,
+            shadowElevation = if (isActive) 2.dp else 0.dp,
+            modifier = Modifier.weight(1f).height(40.dp).minimumInteractiveComponentSize(),
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Text(
+                text = month.toString(),
+                style = MaterialTheme.typography.labelMedium.copy(
+                  fontFeatureSettings = "tnum",
+                  fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.SemiBold,
+                ),
+                color = if (isActive) Color.White else lcColors.labelInk,
+                maxLines = 1,
+              )
+            }
+          }
+        }
+      }
+
+      AnimatedVisibility(
+        visible = uiState.isMonthsPickerOpen,
+        enter = fadeIn() + expandVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+        exit = fadeOut() + shrinkVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+      ) {
+        MonthsPillGrid(
+          selectedMonths = uiState.selectedMonths,
+          onSelectMonth = onSelectMonths,
+        )
+      }
+
+      // Thick Gradient Capsule Sliders
+      SmartGradientSliderRow(
+        badgeText = stringResource(R.string.slider_amount_badge),
+        liveValue = "$currentMillions M",
+        value = currentMillions.toFloat(),
+        onValueChange = { raw ->
+          val nextMillions = raw.roundToInt().coerceIn(MIN_SLIDER_MILLIONS, MAX_SLIDER_MILLIONS)
+          val nextDigits = "${nextMillions}000000"
+          if (uiState.principalDigits != nextDigits) {
+            performSliderTick(context, hapticFeedback)
+            onPrincipalDigitsChanged(nextDigits)
+          }
+        },
+        valueRange = MIN_SLIDER_MILLIONS.toFloat()..MAX_SLIDER_MILLIONS.toFloat(),
+        steps = MAX_SLIDER_MILLIONS - MIN_SLIDER_MILLIONS - 1,
+      )
+
+      SmartGradientSliderRow(
+        badgeText = stringResource(R.string.slider_duration_badge),
+        liveValue = durationText,
+        value = uiState.selectedMonths.toFloat(),
+        onValueChange = { raw ->
+          val nextMonths = raw.roundToInt().coerceIn(LoanCalculator.MIN_MONTHS, LoanCalculator.MAX_MONTHS)
+          if (nextMonths != uiState.selectedMonths) {
+            performSliderTick(context, hapticFeedback)
+            onSelectMonths(nextMonths)
+          }
+        },
+        valueRange = LoanCalculator.MIN_MONTHS.toFloat()..LoanCalculator.MAX_MONTHS.toFloat(),
+        steps = LoanCalculator.MAX_MONTHS - LoanCalculator.MIN_MONTHS - 1,
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SmartGradientSliderRow(
+  badgeText: String,
+  liveValue: String,
+  value: Float,
+  onValueChange: (Float) -> Unit,
+  valueRange: ClosedFloatingPointRange<Float>,
+  steps: Int,
+) {
+  val lcColors = LocalLcColors.current
+  val fraction =
+    ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
+
+  val sliderColors =
+    SliderDefaults.colors(
+      thumbColor = lcColors.brand,
+      activeTrackColor = Color.Transparent,
+      inactiveTrackColor = Color.Transparent,
+      activeTickColor = Color.Transparent,
+      inactiveTickColor = Color.Transparent,
+    )
+
+  Column(modifier = Modifier.fillMaxWidth()) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = badgeText,
+        style = MaterialTheme.typography.labelMedium,
+        color = lcColors.labelInk,
+      )
+      Text(
+        text = liveValue,
+        style = MaterialTheme.typography.labelSmall.copy(
+          fontWeight = FontWeight.ExtraBold,
+          fontFeatureSettings = "tnum",
+        ),
+        color = lcColors.brand.takeIf { !lcColors.isDark } ?: lcColors.brandAccent,
+      )
+    }
+
+    Slider(
+      value = value,
+      onValueChange = onValueChange,
+      valueRange = valueRange,
+      steps = steps,
+      colors = sliderColors,
+      thumb = {
+        Box(
+          modifier =
+            Modifier.size(26.dp)
+              .shadow(5.dp, CircleShape)
+              .background(Color.White, CircleShape)
+              .border(3.dp, lcColors.brand, CircleShape),
+          contentAlignment = Alignment.Center,
+        ) {
+          Box(
+            modifier =
+              Modifier.size(8.dp)
+                .clip(CircleShape)
+                .background(lcColors.brandAccent),
+          )
+        }
+      },
+      track = {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth()
+              .height(11.dp)
+              .clip(RoundedCornerShape(100))
+              .background(lcColors.cardBorder.copy(alpha = 0.7f)),
+        ) {
+          Box(
+            modifier =
+              Modifier.fillMaxWidth(fraction.coerceAtLeast(0.02f))
+                .height(11.dp)
+                .clip(RoundedCornerShape(100))
+                .background(
+                  Brush.horizontalGradient(
+                    listOf(lcColors.brandAccent, lcColors.brand, lcColors.brandDeep),
+                  ),
+                ),
+          )
+        }
+      },
+      modifier = Modifier.fillMaxWidth(),
+    )
+  }
+}
+
+@Composable
+private fun MonthsPillGrid(
+  selectedMonths: Int,
+  onSelectMonth: (Int) -> Unit,
+) {
+  val lcColors = LocalLcColors.current
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(18.dp),
+    color = lcColors.subtleSurface,
+    border = BorderStroke(1.dp, lcColors.cardBorder),
+  ) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+      BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
+        val columns =
+          when {
+            maxWidth < 290.dp -> 4
+            maxWidth < 360.dp -> 5
+            else -> 6
+          }
+        val months = remember {
+          (LoanCalculator.MIN_MONTHS..LoanCalculator.MAX_MONTHS).toList()
+        }
+        val rows = remember(columns) { months.chunked(columns) }
+
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+          rows.forEach { rowMonths ->
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+              rowMonths.forEach { month ->
+                val isSelected = month == selectedMonths
+                Surface(
+                  shape = RoundedCornerShape(100),
+                  color =
+                    if (isSelected) lcColors.brand
+                    else MaterialTheme.colorScheme.surface,
+                  border =
+                    BorderStroke(
+                      width = 1.dp,
+                      color = if (isSelected) lcColors.brand else lcColors.cardBorder,
+                    ),
+                  modifier =
+                    Modifier.weight(1f)
+                      .heightIn(min = 48.dp)
+                      .clip(RoundedCornerShape(100))
+                      .clickable { onSelectMonth(month) }
+                      .testTag("month_cell_$month"),
+                ) {
+                  Box(contentAlignment = Alignment.Center) {
+                    Text(
+                      text = month.toString(),
+                      style = MaterialTheme.typography.labelMedium.copy(
+                        fontFeatureSettings = "tnum",
+                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                      ),
+                      color =
+                        if (isSelected) Color.White
+                        else MaterialTheme.colorScheme.onSurface,
+                    )
+                  }
+                }
+              }
+              repeat(columns - rowMonths.size) {
+                Spacer(modifier = Modifier.weight(1f))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun SmartInsightCards(uiState: LoanCalculatorUiState) {
+  val lcColors = LocalLcColors.current
+  val calc = uiState.calculation
+  val principalAmount = LoanCalculator.parsePrincipal(uiState.principalDigits)
+  val dash = stringResource(R.string.dash_placeholder)
+  val dedColor = if (lcColors.isDark) AllocationDeductionDark else AllocationDeductionLight
+  val glassBg =
+    if (lcColors.isDark) MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+    else Color.White.copy(alpha = 0.86f)
+
+  Column(
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      // Net Amount Highlight Glass Tile
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = lcColors.softContainer.copy(alpha = if (lcColors.isDark) 0.85f else 0.92f),
+        border = BorderStroke(1.dp, lcColors.brand.copy(alpha = 0.28f)),
+        modifier = Modifier.weight(1f),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(14.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.TrendingUp,
+              contentDescription = null,
+              tint = lcColors.onSoftContainer,
+              modifier = Modifier.size(18.dp),
+            )
+            Box(
+              modifier =
+                Modifier.size(8.dp)
+                  .clip(CircleShape)
+                  .background(lcColors.brand),
+            )
+          }
+          Text(
+            text = stringResource(R.string.net_amount_label),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = lcColors.onSoftContainer.copy(alpha = 0.85f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+              text = if (calc.isValid) LoanCalculator.formatAmount(calc.netAmount) else dash,
+              style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontFeatureSettings = "tnum",
+              ),
+              color = lcColors.onSoftContainer,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.fillMaxWidth().testTag("net_amount_value"),
+            )
+          }
+        }
+      }
+
+      // Total Repayment Glass Tile
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = glassBg,
+        border = BorderStroke(1.dp, lcColors.cardBorder),
+        modifier = Modifier.weight(1f),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(14.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.AutoGraph,
+              contentDescription = null,
+              tint = lcColors.labelInk,
+              modifier = Modifier.size(18.dp),
+            )
+            Box(
+              modifier =
+                Modifier.size(8.dp)
+                  .clip(CircleShape)
+                  .background(lcColors.brandAccent),
+            )
+          }
+          Text(
+            text = stringResource(R.string.total_repayment_label),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = lcColors.mutedInk,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+              text = if (calc.isValid) LoanCalculator.formatAmount(calc.totalRepayment) else dash,
+              style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontFeatureSettings = "tnum",
+              ),
+              color = MaterialTheme.colorScheme.onSurface,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.fillMaxWidth().testTag("total_repayment_value"),
+            )
+          }
+        }
+      }
+    }
+
+    // Sleek Unified Summary Pill Strip
+    Surface(
+      shape = RoundedCornerShape(20.dp),
+      color = glassBg,
+      border = BorderStroke(1.dp, lcColors.cardBorder),
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(dedColor))
+            Text(
+              text = stringResource(R.string.training_rehab_deduction_label),
+              style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+              color = lcColors.labelInk,
+            )
+          }
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+              text = if (calc.isValid) LoanCalculator.formatAmount(calc.totalDeductions) else dash,
+              style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = FontWeight.ExtraBold,
+                fontFeatureSettings = "tnum",
+              ),
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.testTag("deductions_value"),
+            )
+          }
+        }
+
+        HorizontalDivider(color = lcColors.rowDivider, thickness = 1.dp)
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(lcColors.brand))
+            Text(
+              text = stringResource(R.string.summary_principal_label),
+              style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+              color = lcColors.labelInk,
+            )
+          }
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+              text = if (calc.isValid) LoanCalculator.formatAmount(principalAmount) else dash,
+              style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = FontWeight.ExtraBold,
+                fontFeatureSettings = "tnum",
+              ),
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.testTag("principal_summary_value"),
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun SmartSharePillButton(
+  uiState: LoanCalculatorUiState,
+  onShare: (String) -> Unit,
+) {
+  val lcColors = LocalLcColors.current
+  val calc = uiState.calculation
+  val principalAmount = LoanCalculator.parsePrincipal(uiState.principalDigits)
+  val suffix =
+    if (uiState.selectedMonths >= 11) stringResource(R.string.month_singular_suffix)
+    else stringResource(R.string.month_plural_suffix)
+  val durationText = "${uiState.selectedMonths} $suffix"
+
+  val principalLine =
+    stringResource(R.string.share_principal_line, LoanCalculator.formatAmount(principalAmount))
+  val durationLine = stringResource(R.string.share_duration_line, durationText)
+  val netLine =
+    stringResource(R.string.share_net_line, LoanCalculator.formatAmount(calc.netAmount))
+  val totalRepaidLine =
+    stringResource(
+      R.string.share_total_repaid_line,
+      LoanCalculator.formatAmount(calc.totalRepayment),
+    )
+  val monthlyLine =
+    stringResource(R.string.share_monthly_line, LoanCalculator.formatAmount(calc.monthlyTotal))
+
+  val bgBrush =
+    if (calc.isValid) {
+      Brush.horizontalGradient(listOf(lcColors.brandDeep, lcColors.brand, lcColors.brandAccent))
+    } else {
+      SolidColor(lcColors.secondaryActionBg)
+    }
+  val contentColor = if (calc.isValid) Color.White else lcColors.mutedInk
+
+  Box(
+    modifier =
+      Modifier.fillMaxWidth()
+        .heightIn(min = 56.dp)
+        .shadow(
+          elevation = if (calc.isValid) 10.dp else 0.dp,
+          shape = RoundedCornerShape(100),
+          ambientColor = lcColors.brand.copy(alpha = 0.4f),
+          spotColor = lcColors.brand.copy(alpha = 0.4f),
+        )
+        .clip(RoundedCornerShape(100))
+        .background(bgBrush)
+        .clickable(enabled = calc.isValid) {
+          val summary =
+            listOf(
+              principalLine,
+              durationLine,
+              netLine,
+              totalRepaidLine,
+              monthlyLine,
+            ).joinToString(separator = "\n")
+          onShare(summary)
+        }
+        .testTag("share_summary_button"),
+    contentAlignment = Alignment.Center,
+  ) {
+    Row(
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.padding(horizontal = 20.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Rounded.Share,
+        contentDescription = null,
+        tint = contentColor,
+        modifier = Modifier.size(19.dp),
+      )
+      Spacer(modifier = Modifier.width(10.dp))
+      Text(
+        text = stringResource(R.string.share_summary_button),
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+        color = contentColor,
+      )
+    }
+  }
+}
+
+private fun performSliderTick(context: Context, hapticFeedback: HapticFeedback) {
+  val vibrator =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
+        ?.defaultVibrator
+    } else {
+      @Suppress("DEPRECATION")
+      context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+  if (vibrator != null && vibrator.hasVibrator()) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      vibrator.vibrate(VibrationEffect.createOneShot(10L, 90))
+    } else {
+      @Suppress("DEPRECATION")
+      vibrator.vibrate(10L)
+    }
+  } else {
+    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+  }
+}
+
+private fun shareLoanSummary(context: Context, summaryText: String) {
+  val sendIntent =
+    Intent(Intent.ACTION_SEND).apply {
+      type = "text/plain"
+      putExtra(Intent.EXTRA_TEXT, summaryText)
+    }
+  val chooser =
+    Intent.createChooser(sendIntent, context.getString(R.string.share_chooser_title)).apply {
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+  try {
+    context.startActivity(chooser)
+  } catch (_: ActivityNotFoundException) {
+    // No share target available on device
+  }
+}

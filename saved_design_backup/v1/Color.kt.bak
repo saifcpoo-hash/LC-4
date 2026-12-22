@@ -1,0 +1,173 @@
+package com.example.ui.theme
+
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.Color
+import com.example.R
+
+data class LcPaletteOption(
+  val index: Int,
+  @param:StringRes val nameRes: Int,
+  val main: Color,
+  val deep: Color,
+  val accent: Color,
+  val softLight: Color,
+  val softDark: Color,
+  val onSoftDark: Color,
+  val lightBackground: Color,
+  val lightSurfaceSubtle: Color,
+  val lightCardBorder: Color,
+  val lightFieldBorder: Color,
+)
+
+val LcPalettes =
+  listOf(
+    // 0. Slate Navy (أردوازي) — Calm modern steel-blue
+    LcPaletteOption(
+      index = 0,
+      nameRes = R.string.color_slate,
+      main = Color(0xFF3E5C76),
+      deep = Color(0xFF233748),
+      accent = Color(0xFF7D9DB8),
+      softLight = Color(0xFFD5E0EA),
+      softDark = Color(0xFF1A2937),
+      onSoftDark = Color(0xFFB3C9DE),
+      lightBackground = Color(0xFFDAE2EA),
+      lightSurfaceSubtle = Color(0xFFEAEEF3),
+      lightCardBorder = Color(0xFFB7C5D4),
+      lightFieldBorder = Color(0xFF9FB1C4),
+    ),
+    // 1. Sage (مريمية) — Calm eucalyptus green
+    LcPaletteOption(
+      index = 1,
+      nameRes = R.string.color_sage,
+      main = Color(0xFF4A6B5D),
+      deep = Color(0xFF2B443A),
+      accent = Color(0xFF83A597),
+      softLight = Color(0xFFD4E2DC),
+      softDark = Color(0xFF182B24),
+      onSoftDark = Color(0xFFB2D1C4),
+      lightBackground = Color(0xFFDBE3DF),
+      lightSurfaceSubtle = Color(0xFFECF0EE),
+      lightCardBorder = Color(0xFFB8C6BF),
+      lightFieldBorder = Color(0xFF9FB2A9),
+    ),
+    // 2. Warm Sand / Taupe (رملي) — Architectural warm stone
+    LcPaletteOption(
+      index = 2,
+      nameRes = R.string.color_sand,
+      main = Color(0xFF7C6350),
+      deep = Color(0xFF4D3B2D),
+      accent = Color(0xFFB59B87),
+      softLight = Color(0xFFE3D8CE),
+      softDark = Color(0xFF2B221B),
+      onSoftDark = Color(0xFFD9C3B1),
+      lightBackground = Color(0xFFE5DED7),
+      lightSurfaceSubtle = Color(0xFFF1ECE7),
+      lightCardBorder = Color(0xFFC8BCB1),
+      lightFieldBorder = Color(0xFFB1A294),
+    ),
+    // 3. Graphite (جرافيت) — Minimal monochrome charcoal
+    LcPaletteOption(
+      index = 3,
+      nameRes = R.string.color_graphite,
+      main = Color(0xFF454E59),
+      deep = Color(0xFF262C34),
+      accent = Color(0xFF8993A0),
+      softLight = Color(0xFFD7DCE2),
+      softDark = Color(0xFF1D2229),
+      onSoftDark = Color(0xFFC1C9D4),
+      lightBackground = Color(0xFFDCE0E5),
+      lightSurfaceSubtle = Color(0xFFECEEF1),
+      lightCardBorder = Color(0xFFBBC2CA),
+      lightFieldBorder = Color(0xFFA2ABB6),
+    ),
+    // 4. Muted Petrol (بترولي) — Deep nordic fjord teal
+    LcPaletteOption(
+      index = 4,
+      nameRes = R.string.color_teal,
+      main = Color(0xFF34626C),
+      deep = Color(0xFF1E3E45),
+      accent = Color(0xFF709DA7),
+      softLight = Color(0xFFD2E1E4),
+      softDark = Color(0xFF16292D),
+      onSoftDark = Color(0xFFADD0D7),
+      lightBackground = Color(0xFFD9E3E5),
+      lightSurfaceSubtle = Color(0xFFEAF0F1),
+      lightCardBorder = Color(0xFFB5C7CB),
+      lightFieldBorder = Color(0xFF9BB2B8),
+    ),
+    // 5. Dusty Mauve / Plum (موف) — Soft muted plum-gray
+    LcPaletteOption(
+      index = 5,
+      nameRes = R.string.color_plum,
+      main = Color(0xFF6B536D),
+      deep = Color(0xFF423144),
+      accent = Color(0xFFA48BA6),
+      softLight = Color(0xFFE0D6E1),
+      softDark = Color(0xFF281F29),
+      onSoftDark = Color(0xFFD4BED6),
+      lightBackground = Color(0xFFE4DEE5),
+      lightSurfaceSubtle = Color(0xFFF0ECF1),
+      lightCardBorder = Color(0xFFC5B9C7),
+      lightFieldBorder = Color(0xFFAE9FB1),
+    ),
+    // 6. Muted Terracotta (طيني) — Calm earthy clay
+    LcPaletteOption(
+      index = 6,
+      nameRes = R.string.color_terracotta,
+      main = Color(0xFF8C5A4C),
+      deep = Color(0xFF5C372C),
+      accent = Color(0xFFC49283),
+      softLight = Color(0xFFE7D7D2),
+      softDark = Color(0xFF2E201C),
+      onSoftDark = Color(0xFFDFBEB5),
+      lightBackground = Color(0xFFE7DDD9),
+      lightSurfaceSubtle = Color(0xFFF2ECE9),
+      lightCardBorder = Color(0xFFCABBB5),
+      lightFieldBorder = Color(0xFFB4A19A),
+    ),
+    // 7. Muted Olive (زيتوني) — Refined nordic olive
+    LcPaletteOption(
+      index = 7,
+      nameRes = R.string.color_olive,
+      main = Color(0xFF5B6345),
+      deep = Color(0xFF3A402A),
+      accent = Color(0xFF949D7B),
+      softLight = Color(0xFFDDDFD3),
+      softDark = Color(0xFF222619),
+      onSoftDark = Color(0xFFC9CFBA),
+      lightBackground = Color(0xFFE0E3D8),
+      lightSurfaceSubtle = Color(0xFFEEF0E9),
+      lightCardBorder = Color(0xFFC0C5B4),
+      lightFieldBorder = Color(0xFFA9B09A),
+    ),
+  )
+
+const val DEFAULT_COLOR_INDEX = 0
+
+// Default light surfaces (fallback; active values come from the selected palette)
+val LightBackground = Color(0xFFDAE2EA)
+val LightSurface = Color(0xFFFFFFFF)
+val LightSurfaceSubtle = Color(0xFFEAEEF3)
+val LightCardBorder = Color(0xFFB7C5D4)
+val LightFieldBorder = Color(0xFF9FB1C4)
+val LightRowDivider = Color(0xFFD5DCE4)
+val LightInk = Color(0xFF141C24)
+val LightLabelInk = Color(0xFF334150)
+val LightMutedInk = Color(0xFF596778)
+val LightSecondaryBtn = Color(0xFFD5DCE4)
+
+// Refined obsidian dark surfaces
+val DarkBackground = Color(0xFF0E1217)
+val DarkSurface = Color(0xFF171D25)
+val DarkSurfaceSubtle = Color(0xFF212935)
+val DarkCardBorder = Color(0xFF2D3847)
+val DarkFieldBorder = Color(0xFF3F4E62)
+val DarkRowDivider = Color(0xFF26303D)
+val DarkInk = Color(0xFFF3F6FA)
+val DarkLabelInk = Color(0xFFC8D2DE)
+val DarkMutedInk = Color(0xFF8C9AAD)
+val DarkSecondaryBtn = Color(0xFF242E3B)
+
+val ErrorRed = Color(0xFFB91C1C)
+val ErrorRedDark = Color(0xFFFCA5A5)
